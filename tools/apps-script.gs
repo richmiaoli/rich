@@ -8,6 +8,7 @@ const CITY = ['ml', 'tc', 'ch', 'nn', 'yl', 'cy', 'al', 'ph', 'tn', 'kh', 'pt', 
 const CITY_NAME = ['苗栗', '台中', '彰化', '南投', '雲林', '嘉義市', '嘉義縣', '澎湖', '台南', '高雄', '屏東', '台東', '花蓮', '宜蘭', '基隆', '馬祖', '金門', '台北', '新北', '桃園', '新竹縣', '新竹市'];
 // 網站已經使用或保留的網址名稱
 const KEEP = ['village', 'join', 'tools', 'home', 'index', 'admin', 'edit', 'card', 'config', 'figure', 'partners', 'mika', 'olivia', 'paula', 'tom', 'judy', 'rich', 'imrich', 'login', 'api', 'www', 'help', 'about', 'search', 'taiwan', 'miaoli', 'taichung', 'changhua', 'nantou', 'yunlin', 'chiayi', 'tainan', 'kaohsiung', 'pingtung', 'taitung', 'hualien', 'yilan', 'keelung', 'taipei', 'newtaipei', 'taoyuan', 'hsinchu', 'penghu', 'kinmen', 'matsu'];
+KEEP.push('play', 'spots', 'chiayicity', 'hsinchucity', 'town', 'towns');
 // 最早直接做好的名片，資料在網站上，不在試算表
 const ORIG = ['mika', 'olivia', 'paula', 'tom', '01', '02', '03', '04', '05', '06'];
 const STYLE = ['club', 'simple', 'tarot'];
@@ -61,10 +62,10 @@ name: str_(d.name, 20), slug: str_(d.slug, 20).toLowerCase(), city: pick_(d.city
 tags: (Array.isArray(d.tags) ? d.tags : []).map(t => str_(t, 18).replace(/^#+/, '')).filter(String).slice(0, 3),
 talent: str_(d.talent, 12), skills: str_(d.skills, 120), likes: str_(d.likes, 120), hopes: str_(d.hopes, 160), words: str_(d.words, 120),
 ig: str_(d.ig, 80).replace(/[^\w.]+/g, ' ').trim().split(' ').slice(0, 2).join(' '), fb: url_(d.fb), web: url_(d.web),
-email: str_(d.email, 80), line: str_(d.line, 40).replace(/^@(?=.)/, '@'), base: pick_(d.base, ORIG, ''),
+mood: str_(d.mood, 20), email: str_(d.email, 80), line: str_(d.line, 40).replace(/^@(?=.)/, '@'), base: pick_(d.base, ORIG, ''),
 gift: g.on ? { on: 1, what: str_(g.what, 80), qty: str_(g.qty, 20), until: /^\d{4}-\d\d-\d\d$/.test(g.until || '') ? g.until : '', how: str_(g.how, 60) } : { on: 0 },
 bg: pick_(d.bg, BG, 'sun'), style: pick_(d.style, STYLE, 'tarot'), hide: HIDE.filter(k => (Array.isArray(d.hide) ? d.hide : []).indexOf(k) >= 0), by: str_(d.by, 20), agree: d.agree ? 1 : 0,
-look: { hair: pick_(l.hair, ['long', 'bob', 'short', 'part', 'bun', 'tail', 'curly', 'buzz'], 'short'), hc: hex_(l.hc, '#2b2320'), skin: hex_(l.skin, '#f8d3b0'), top: hex_(l.top, '#3f7fb5'), glasses: l.glasses ? 1 : 0, beard: l.beard ? 1 : 0, hat: hex_(l.hat, ''), prop: pick_(l.prop, ['', 'cup', 'book', 'camera', 'flower', 'racket', 'ball', 'orange', 'chess', 'jar'], '') }
+look: { hair: pick_(l.hair, ['long', 'bob', 'short', 'part', 'bun', 'tail', 'curly', 'buzz'], 'short'), hc: hex_(l.hc, '#2b2320'), skin: hex_(l.skin, '#f8d3b0'), top: hex_(l.top, '#3f7fb5'), own: l.own ? 1 : 0, glasses: l.glasses ? 1 : 0, beard: l.beard ? 1 : 0, hat: hex_(l.hat, ''), prop: pick_(l.prop, ['', 'cup', 'book', 'camera', 'flower', 'racket', 'ball', 'orange', 'chess', 'jar'], '') }
 };
 if (!o.name) throw new Error('請填名字');
 if (!o.city) throw new Error('請選縣市');
@@ -79,7 +80,7 @@ return o;
 function public_(id, o, done, hasPhoto) {
 const h = o.hide || [], see = k => h.indexOf(k) < 0 ? o[k] || '' : '';
 return {
-id: id, slug: o.slug, base: o.base || '', name: o.name, city: o.city, area: see('area'), job: see('job'), tags: see('tags') || [], talent: see('talent'), skills: see('skills'), likes: see('likes'), hopes: see('hopes'), words: see('words'),
+id: id, slug: o.slug, base: o.base || '', mood: o.mood || '', name: o.name, city: o.city, area: see('area'), job: see('job'), tags: see('tags') || [], talent: see('talent'), skills: see('skills'), likes: see('likes'), hopes: see('hopes'), words: see('words'),
 ig: see('ig'), fb: see('fb'), web: see('web'), email: see('email'), line: see('line'), hide: h, style: o.style || 'tarot', gift: o.gift, look: o.look, bg: o.bg, photo: hasPhoto ? 1 : 0, at: done
 };
 }
@@ -91,6 +92,7 @@ function doGet(e) {
 const q = (e && e.parameter) || {}, first = !props_().getProperty('SHEET');
 const s = first ? locked_(sheet_) : sheet_();
 if (first) mail_('Rich夥伴村審核頁（請收藏）', '這是你的審核頁，請加入書籤，不要傳給別人：\n' + adminUrl_() + '\n\n資料存在這份試算表：\n' + s.getParent().getUrl());
+if (q.a === 'posts' || q.a === 'pic') return json_(postGet_(q)); // 在 posts.gs
 if (q.a === 'one') {
 const k = String(q.id || '').toLowerCase(), v = rows_(s).find(r => isPublic_(r) && (r[C.id] === k || pubSlug_(r) === k || r[C.base] === k));
 return json_(v ? { ok: 1, p: JSON.parse(v[C.pub]), photo: v[C.pubPhoto] } : { ok: 0 });
@@ -103,6 +105,8 @@ function doPost(e) {
 try {
 const b = JSON.parse(e.postData.contents);
 if (b.site) return json_({ ok: 1, id: 'x', token: 'x' }); // 隱藏欄位有填，視為機器人
+if (['post', 'poff', 'plist', 'pset'].indexOf(b.a) >= 0) return json_(postSet_(b)); // 在 posts.gs
+if (b.a === 'slugset') return json_(slugSet_(b));
 if (b.a === 'mine') return json_(mine_(b));
 if (b.a === 'off') return json_(off_(b));
 if (b.a === 'alist') return json_({ ok: 1, list: adminList_(b.key) });
@@ -134,6 +138,9 @@ const was = JSON.parse(to.v[C.data]);
 (was.hide || []).forEach(k => { if (k === 'photo') photo = photo || to.v[C.photo]; else if (!String(o[k] || '') || o[k] === '（不變）') o[k] = was[k]; });
 }
 o.base = old ? old.v[C.base] : to ? to.v[C.base] : o.base;
+o.slug = lockSlug_(o, old, to);
+const now = lookNow_(s, o, old, to, photo);
+if (now === 2) return { ok: 1, id: b.id || '', token: b.token || '', st: LIVE, now: 2 };
 if (!old && rows_(s).filter(r => r[C.st] === WAIT || r[C.st] === EDIT).length >= 300) throw new Error('目前待審的人太多，請晚點再試');
 const bad = slugBad_(s, o.slug, [old ? old.v[C.id] : '', old ? old.v[C.to] : '', to ? to.v[C.id] : ''].filter(String), o.base);
 if (bad) throw new Error(bad);
@@ -145,9 +152,9 @@ v[C.slug] = o.slug; v[C.name] = o.name; v[C.city] = CITY_NAME[CITY.indexOf(o.cit
 v[C.contact] = o.email + (o.line ? '｜LINE ' + o.line : '');
 v[C.gift] = o.gift.on ? o.gift.what : ''; v[C.sent] = now_() + ' ' + Utilities.getUuid().slice(0, 4); v[C.data] = JSON.stringify(o); v[C.photo] = photo;
 if (old) put_(s, old.n, v); else s.appendRow(v.map(safe_));
-return { ok: 1, id: v[C.id], token: v[C.token], st: v[C.st] };
+return { ok: 1, id: v[C.id], token: v[C.token], st: v[C.st], now: now };
 });
-mail_((res.st === EDIT ? '名片修改待審核：' : '新夥伴待審核：') + o.name, o.name + '｜' + CITY_NAME[CITY.indexOf(o.city)] + '｜' + o.job + (o.gift.on ? '\n禮物：' + o.gift.what : '') + '\n\n打開審核頁：\n' + adminUrl_());
+if (res.now !== 2) mail_((res.st === EDIT ? '名片修改待審核：' : '新夥伴待審核：') + o.name, o.name + '｜' + CITY_NAME[CITY.indexOf(o.city)] + '｜' + o.job + (o.gift.on ? '\n禮物：' + o.gift.what : '') + '\n\n打開審核頁：\n' + adminUrl_());
 return res;
 }
 function auth_(key) { if (!key || key !== props_().getProperty('KEY')) throw new Error('沒有權限'); }
@@ -164,6 +171,7 @@ const s = sheet_(), r = find_(s, id);
 if (!r) throw new Error('找不到這筆資料');
 const v = r.v;
 const to = act !== 'ok' || isPublic_(v) ? null : v[C.to] ? find_(s, v[C.to]) : v[C.base] ? live_(s, v[C.base], id) : null;
+if (to) keepSlug_(v, to.v);
 if (act === 'ok') { const bad = slugBad_(s, v[C.slug], [id, to ? to.v[C.id] : ''].filter(String), v[C.base]); if (bad) throw new Error(bad + '，請退回並通知夥伴換一個'); }
 if (v[C.sent] !== sent) throw new Error('夥伴剛剛又改了內容，請重新整理再看一次');
 v[C.done] = now_();
@@ -182,5 +190,42 @@ else if (act === 'off') { v[C.st] = OFF; v[C.pub] = ''; v[C.pubPhoto] = ''; }
 else throw new Error('不支援的動作');
 put_(s, r.n, v);
 return v[C.st];
+});
+}
+// 上線過的名片，夥伴不能自己改網址名稱，只有管理者能在審核頁改
+function lockSlug_(o, old, to) {
+if (to) return to.v[C.slug];
+if (old) return old.v[C.pub] || old.v[C.base] || old.v[C.to] || old.v[C.st] === OFF ? old.v[C.slug] : o.slug;
+return o.base || o.slug;
+}
+// 版型、背景色、小人造型、心情便利貼不用審核，送出就生效。沒有修改連結的，Email 要和登記的一樣
+// 回傳 2：只改造型，不用送審；1：造型已生效，其他內容送審；0：全部一起送審
+const LK = ['look', 'style', 'bg', 'mood'];
+function lookNow_(s, o, old, to, photo) {
+const r = old || to;
+if (!r || !isPublic_(r.v)) return 0;
+const d = JSON.parse(r.v[C.data]), p = JSON.parse(r.v[C.pub]), me = String(d.email || '').toLowerCase() === o.email.toLowerCase();
+if (!old && !me) return 0;
+if (me) o.email = d.email;
+const rest = x => JSON.stringify(Object.keys(x).filter(k => LK.concat('agree', 'by', 'looked').indexOf(k) < 0).sort().map(k => [k, x[k]]));
+const only = rest(o) === rest(d) && photo === r.v[C.photo];
+LK.forEach(k => { d[k] = o[k]; p[k] = o[k]; });
+o.looked = 1;
+r.v[C.data] = JSON.stringify(d); r.v[C.pub] = JSON.stringify(p);
+put_(s, r.n, r.v);
+return only ? 2 : 1;
+}
+function keepSlug_(v, t) { const d = JSON.parse(v[C.data]), was = JSON.parse(t[C.data]); if (d.looked) LK.forEach(k => { d[k] = was[k]; }); d.slug = t[C.slug]; v[C.slug] = d.slug; v[C.data] = JSON.stringify(d); }
+function slugSet_(b) {
+auth_(b.key);
+return locked_(() => {
+const s = sheet_(), r = find_(s, String(b.id || '')), slug = str_(b.slug, 20).toLowerCase();
+if (!r) throw new Error('找不到這筆資料');
+const v = r.v, bad = slugBad_(s, slug, [v[C.id]], v[C.base]);
+if (bad) throw new Error(bad);
+v[C.slug] = slug;
+[C.data, C.pub].forEach(k => { if (v[k]) { const d = JSON.parse(v[k]); d.slug = slug; v[k] = JSON.stringify(d); } });
+put_(s, r.n, v);
+return { ok: 1 };
 });
 }

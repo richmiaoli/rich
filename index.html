@@ -36,6 +36,7 @@ header p{margin:4px 0 0;font-size:15px}
 #gps .soon{margin:auto 0 0;font-size:15px;color:#6a4b12;background:#ffe9b3;border-radius:12px;height:46px;display:grid;place-items:center;font-weight:500}
 .nav{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));z-index:4;height:50px;min-width:88px;padding:0 14px;border-radius:25px;background:#fff;font-weight:700;box-shadow:0 4px 0 rgba(20,38,38,.4)}
 .nav:active{transform:translateY(3px);box-shadow:none}
+#oa{left:50%;transform:translateX(-50%);line-height:50px;color:#06743b;text-decoration:none;white-space:nowrap}#oa:active{transform:translate(-50%,3px)}
 #prev{left:max(12px,calc(50% - 290px))}#next{right:max(12px,calc(50% - 290px))}
 #fade{position:absolute;inset:0;z-index:9;background:#e9f4df;opacity:0;pointer-events:none;transition:opacity .45s}
 #fade.on{opacity:1}
@@ -75,7 +76,7 @@ dialog::backdrop{background:rgba(20,50,48,.5)}
 <body>
 <div id="ride">
   <canvas id="road" role="img" aria-label="騎車的第一人稱視角，前方道路兩旁是台灣各縣市的景點"></canvas>
-  <header><div><h1>Rich台灣夥伴村</h1><p>騎到想去的地區，認識那裡的夥伴</p></div><button id="open" type="button">選地區</button></header>
+  <header><div><h1>Rich台灣夥伴村</h1><p>先去玩，再到各地認識夥伴</p></div><button id="open" type="button">看地圖</button></header>
   <button id="seek" type="button"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500" fill="none" stroke="#b3203a" stroke-width="2.600"/><path d="M15.500 15.500L21 21" stroke="#b3203a" stroke-width="2.600" stroke-linecap="round"/></svg><span id="sk">搜尋夥伴：地區、職業、標籤</span></button>
   <a id="join" href="join/" hidden>我要加入</a>
   <div id="bike">
@@ -90,13 +91,13 @@ dialog::backdrop{background:rgba(20,50,48,.5)}
     </svg>
     <div id="gps" aria-live="polite"></div>
   </div>
-  <button class="nav" id="prev" type="button">上一站</button><button class="nav" id="next" type="button">下一站</button>
+  <a class="nav" id="oa" href="https://line.me/R/ti/p/%40675ujhnk" target="_blank" rel="noopener">LINE 客服</a><button class="nav" id="prev" type="button">上一站</button><button class="nav" id="next" type="button">下一站</button>
   <div id="fade"></div>
 </div>
-<dialog id="pick" aria-labelledby="pt"><div class="bar"><h2 id="pt">想去哪個地區？</h2><button type="button" id="shut">關閉</button></div><div id="list"></div></dialog>
+<dialog id="pick" aria-labelledby="pt"><div class="bar"><h2 id="pt">想去哪裡？</h2><button type="button" id="shut">關閉</button></div><div id="list"></div></dialog>
 <dialog id="find" aria-labelledby="ft"><div class="bar"><h2 id="ft">搜尋夥伴</h2><button type="button" id="fshut">關閉</button></div>
 <div class="ask"><label for="q">輸入地區、職業、標籤或名字</label><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="例如：頭份、設計、羽球"><div id="hot"></div></div><p id="cnt" role="status"></p><div id="rows"></div></dialog>
-<script src="config.js"></script>
+<script src="config.js"></script><script src="spots.js"></script>
 <script>
 /* ---------- 景點插畫（240x240，地面 y=236） ---------- */
 const R=(x,y,w,h,f,q=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}"/>`,
@@ -133,9 +134,9 @@ ph:()=>P('M4 212C2 130 56 74 126 78C200 82 240 140 234 210C176 246 56 246 4 212Z
 km:()=>base()+R(72,204,96,30,'#c9bda6',4)+R(66,198,108,10,'#b2a58c',3)+P('M62 200C58 130 82 104 120 104S182 130 178 200Z','#c8313a')+P('M88 200C86 146 96 116 120 116S154 146 152 200Z','#d9cdb4')+E(120,72,46,44,'#cbb58c')+T(10,i=>{const a=i/10*6.283;return C(120+Math.cos(a)*42,72+Math.sin(a)*40,11,'#a98d5c')})+E(120,74,34,32,'#e6d3a8')+C(107,64,9,'#fff')+C(133,64,9,'#fff')+C(108,66,4.5,'#22363a')+C(132,66,4.5,'#22363a')+E(120,79,9,6,'#8d5a3a')+P('M101 88H139Q136 104 120 104T101 88Z','#7f1427')+T(4,i=>R(106+i*8,88,5,5,'#fff'))+P('M97 116Q120 128 143 116L138 126Q120 134 102 126Z','#f2c14e')+C(120,130,8,'#f2c14e')+E(98,166,13,10,'#cbb58c')+E(142,166,13,10,'#cbb58c')+E(98,198,16,9,'#cbb58c')+E(142,198,16,9,'#cbb58c'),
 mz:()=>P('M2 226C26 130 98 62 170 74C214 84 234 160 238 226Z','#5b9a74')+[[132,92,46,40],[70,122,48,42],[128,142,54,46],[184,132,42,44],[40,170,54,40],[104,184,48,32]].map(([x,y,w,h],i)=>R(x,y,w,h,['#cdbb95','#bfa97f','#d8c8a4'][i%3])+P(`M${x-4} ${y+2}L${x+w/2} ${y-14}L${x+w+4} ${y+2}Z`,'#c65a35')+R(x+8,y+10,9,11,'#4a6a70',1)+R(x+w-17,y+10,9,11,'#4a6a70',1)+R(x+w/2-5,y+h-19,10,19,'#7a3a28',1)+T(4,k=>R(x+5+k*11,y+h-7-(k%2)*18,6,3,'#a8946c',1))).join('')+sea(212,'#1f6f9c')+L('M16 220Q50 208 84 218T152 216T226 216','#59e0ff',5)+L('M40 230Q90 220 130 230T206 228','#9bf0ff',3)
 };
-const S=[['ml','苗栗','龍騰斷橋','中部',0],['tc','台中','高美濕地','中部',1],['ch','彰化','八卦山大佛','中部',0],['nn','南投','日月潭','中部',0],['yl','雲林','西螺大橋','中部',0],['cy','嘉義市','射日塔','南部',0],['al','嘉義縣','阿里山小火車','南部',0],['ph','澎湖','雙心石滬','離島',1],['tn','台南','赤崁樓','南部',0],['kh','高雄','龍虎塔','南部',0],['pt','屏東','鵝鑾鼻燈塔','南部',1],['tt','台東','鹿野熱氣球','東部',0],['hl','花蓮','清水斷崖','東部',1],['yi','宜蘭','龜山島','東部',1],['kl','基隆','正濱漁港','北部',1],['mz','馬祖','芹壁聚落','離島',1],['km','金門','風獅爺','離島',0],['tp','台北','台北 101','北部',0],['nt','新北','九份老街','北部',0],['ty','桃園','大溪老街','北部',0],['hh','新竹縣','內灣吊橋','北部',0],['hc','新竹市','東門城','北部',0]].map(([k,n,p,g,s],i)=>({k,n,p,g,s,i,svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="720" height="720">${ART[k]()}</svg>`}));
+const S=SPOTS.map(s=>[s.k,s.n,s.p,'玩樂區',0]).concat([['ml','苗栗','龍騰斷橋','中部',0],['tc','台中','高美濕地','中部',1],['ch','彰化','八卦山大佛','中部',0],['nn','南投','日月潭','中部',0],['yl','雲林','西螺大橋','中部',0],['cy','嘉義市','射日塔','南部',0],['al','嘉義縣','阿里山小火車','南部',0],['ph','澎湖','雙心石滬','離島',1],['tn','台南','赤崁樓','南部',0],['kh','高雄','龍虎塔','南部',0],['pt','屏東','鵝鑾鼻燈塔','南部',1],['tt','台東','鹿野熱氣球','東部',0],['hl','花蓮','清水斷崖','東部',1],['yi','宜蘭','龜山島','東部',1],['kl','基隆','正濱漁港','北部',1],['mz','馬祖','芹壁聚落','離島',1],['km','金門','風獅爺','離島',0],['tp','台北','台北 101','北部',0],['nt','新北','九份老街','北部',0],['ty','桃園','大溪老街','北部',0],['hh','新竹縣','內灣吊橋','北部',0],['hc','新竹市','東門城','北部',0]]).map(([k,n,p,g,s],i)=>({k,n,p,g,s,i,svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="720" height="720">${ART[k]?ART[k]():SPOTS[i].art}</svg>`}));
 /* 開村時在這裡加一行：代號:'資料夾/' */
-const OPEN={ml:'village/'};
+const OPEN={ml:'village/'};SPOTS.forEach(s=>OPEN[s.k]='play/#'+s.k);
 const cnt={};
 const N=S.length,G=3.1,NEAR=4.1,LEN=N*G,$=q=>document.querySelector(q),mod=(a,b)=>(a%b+b)%b;
 const cv=$('#road'),cx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -189,7 +190,7 @@ function draw(now){
   $('#bike').style.transform=`translateY(${still?0:(Math.sin(now/45)*1.3*Math.min(1,speed)).toFixed(2)}px) rotate(${lean.toFixed(2)}deg)`;
 }
 const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
-function panel(i,moving){const o=S[mod(i,N)],u=OPEN[o.k];$('#gps').innerHTML=`<span class="n">${o.n}</span><small>${o.p}</small>`+(u?`<button class="btn" type="button">進入${o.n}夥伴村</button>`:cnt[o.k]?`<button class="btn" type="button">看 ${cnt[o.k]} 位夥伴</button>`:`<p class="soon">夥伴村籌備中</p>`);const b=$('#gps .btn');if(b)b.onclick=()=>u?enter(mod(i,N)):openFind(o.n)}
+function panel(i,moving){const o=S[mod(i,N)],u=OPEN[o.k];$('#gps').innerHTML=`<span class="n">${o.n}</span><small>${o.p}</small>`+(u?`<button class="btn" type="button">${o.g==='玩樂區'?'進去玩':'進入'+o.n+'夥伴村'}</button>`:cnt[o.k]?`<button class="btn" type="button">看 ${cnt[o.k]} 位夥伴</button>`:`<p class="soon">夥伴村籌備中</p>`);const b=$('#gps .btn');if(b)b.onclick=()=>u?enter(mod(i,N)):openFind(o.n)}
 function ride(to,ms){if(leaving)return;const d=Math.abs(to-pos);if(d<.001)return;if(still){pos=to;dirty=1;return}tw={a:pos,b:to,s:performance.now(),d:ms||Math.min(4200,1100+d*330)}}
 function rideTo(i){const c=tw?tw.b:pos;let d=mod(i-Math.round(c),N);if(d>N/2)d-=N;ride(Math.round(c)+d)}
 const step=d=>ride(Math.round(tw?tw.b:pos)+d);
@@ -210,7 +211,7 @@ cv.addEventListener('pointerup',e=>{if(!dn)return;const x=e.clientX,y=e.clientY,
 let wl=0;addEventListener('wheel',e=>{if($('dialog[open]')||e.timeStamp-wl<650||Math.abs(e.deltaY)<8)return;wl=e.timeStamp;step(e.deltaY>0?1:-1)},{passive:true});
 $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
 addEventListener('keydown',e=>{if($('dialog[open]'))return;if(e.key==='ArrowRight'||e.key==='ArrowUp')step(1);if(e.key==='ArrowLeft'||e.key==='ArrowDown')step(-1)});
-$('#list').innerHTML=['中部','南部','北部','東部','離島'].map(g=>`<h3>${g}</h3><div class="grid">`+S.filter(o=>o.g===g).map(o=>`<button type="button" class="spot${OPEN[o.k]?' go':''}" data-i="${o.i}">${o.svg.replace('width="720" height="720"','aria-hidden="true"')}<span class="n">${o.n}</span><small>${o.p}</small>${OPEN[o.k]?'<em>已開村</em>':''}</button>`).join('')+'</div>').join('');
+$('#list').innerHTML=['玩樂區','中部','南部','北部','東部','離島'].map(g=>`<h3>${g}</h3><div class="grid">`+S.filter(o=>o.g===g).map(o=>`<button type="button" class="spot${OPEN[o.k]?' go':''}" data-i="${o.i}">${o.svg.replace('width="720" height="720"','aria-hidden="true"')}<span class="n">${o.n}</span><small>${o.p}</small>${OPEN[o.k]&&o.g!=='玩樂區'?'<em>已開村</em>':''}</button>`).join('')+'</div>').join('');
 $('#open').onclick=()=>$('#pick').showModal();$('#shut').onclick=()=>$('#pick').close();
 $('#pick').onclick=e=>{if(e.target===$('#pick'))return $('#pick').close();const b=e.target.closest('[data-i]');if(b){$('#pick').close();rideTo(+b.dataset.i)}};
 /* 搜尋夥伴：打開時才下載名單（partners.json 由 tools/build-partners.py 產生） */

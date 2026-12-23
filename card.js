@@ -56,7 +56,7 @@ window.drawCard=(host,p,photo,{raw,page}={})=>{const r=host.shadowRoot||host.att
   r.innerHTML=`<style>${CSS}</style><div class="pg ${st}" style="--c1:${G[1]};--c2:${G[2]};--art:${G[3]};--sun:${G[4]};--c5:${G[5]}${page?';--min:100vh':''}">${FT[st](p,ph,f)}${page?`<button class="sh" type="button">分享這一頁</button><a class="ed" href="/join/?edit#${encodeURIComponent(page)}">這是我的名片，我要修改</a>`:''}</main></div>`;
   const b=r.querySelector('.sh');if(b)b.onclick=async()=>{const url=location.origin+location.pathname;try{if(navigator.share)await navigator.share({title:p.name,url});else{await navigator.clipboard.writeText(url);b.textContent='已複製連結'}}catch{}}};
 if(BASE===undefined)return;   // 填寫頁只用畫法，不自動顯示
-const show=async j=>{let raw;if(j.p.base&&!j.photo&&j.p.style!=='club')try{raw=((await(await fetch('/partners.json')).json()).find(o=>o.u===j.p.base+'/')||{}).lk}catch{}
+const show=async j=>{let raw;if(j.p.base&&!(j.p.look&&j.p.look.own)&&!j.photo&&j.p.style!=='club')try{raw=((await(await fetch('/partners.json')).json()).find(o=>o.u===j.p.base+'/')||{}).lk}catch{}
   const h=document.createElement('div');document.title=j.p.name;document.body.replaceChildren(h);document.body.style.cssText='margin:0;background:none';drawCard(h,j.p,j.photo,{raw,page:j.p.slug})};
 (async()=>{const id=BASE||location.pathname.split('/')[1].toLowerCase(),K='rich-card-'+id,get=()=>{try{return localStorage.getItem(K)||''}catch{return''}},w=document.querySelector('#wait');
   if(BASE){const a=document.createElement('a');a.href='/join/?edit#'+BASE;a.textContent='這是我的名片，我要修改';a.style.cssText='display:block;text-align:center;padding:0 0 34px;font-size:14px;color:inherit;text-underline-offset:4px';document.body.append(a)}

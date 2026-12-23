@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#9fd5e2">
+<title>Rich玩樂區</title>
+<meta property="og:title" content="Rich玩樂區"><meta property="og:description" content="新手村、加油站、月下老人、財神廟、圖書館、跳蚤市場、活動區"><meta property="og:image" content="https://imrich.tw/home-cover.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1f3b33;--red:#b3203a;--deep:#1f5c48;--soft:#e6efdc;--line:#b9cbbd}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#fffaf0;color:var(--ink);font:17px/1.65 'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Huninn,'Noto Sans TC','PingFang TC',sans-serif;font-weight:400;margin:0;line-height:1.25}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.hero{position:relative;height:372px;background:linear-gradient(#9fd5e2,#e9f4df 82%);overflow:hidden}
+.hero .hl{position:absolute;left:50%;bottom:0;width:max(100%,700px);height:150px;transform:translateX(-50%)}
+.hero .in{position:relative;max-width:600px;margin:auto;padding:16px 20px}.hero h1{font-size:34px;margin-top:10px}.hero p{margin:2px 0 0}
+#art{position:absolute;left:50%;bottom:12px;width:218px;height:218px;margin-left:-109px}
+.tp{display:flex;justify-content:space-between}.tp a{height:44px;line-height:44px;padding:0 17px;border-radius:22px;background:#fff;color:var(--red);font-weight:700;font-size:16px;text-decoration:none;box-shadow:0 3px 0 rgba(31,59,51,.25)}.tp a+a{color:#06743b}
+#nav{display:flex;gap:9px;overflow-x:auto;padding:14px 20px;scrollbar-width:none;max-width:640px;margin:auto}#nav::-webkit-scrollbar{display:none}
+#nav a{flex:none;height:44px;line-height:44px;padding:0 17px;border-radius:22px;background:var(--soft);color:inherit;text-decoration:none}#nav a[aria-current]{background:var(--deep);color:#fff;font-weight:700}
+main{max-width:600px;margin:auto;padding:10px 20px 70px}
+.big{display:grid;place-items:center;width:100%;min-height:56px;padding:0 20px;border-radius:28px;background:var(--red);color:#fff;font-size:18px;font-weight:700;text-decoration:none;box-shadow:0 5px 0 #7f1427}.big:active{transform:translateY(3px);box-shadow:0 2px 0 #7f1427}.big:disabled{opacity:.6}
+.sec{display:inline-grid;place-items:center;min-height:48px;padding:0 20px;border-radius:24px;background:#d9eef0;color:inherit;font-weight:700;text-decoration:none}.go{background:var(--deep);color:#fff}
+.lead{margin:0 0 18px}.sm{font-size:15px;color:#4b635b}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:9px;margin-bottom:16px}.tabs button,.chips button{min-height:48px;border-radius:24px;background:var(--soft);padding:0 16px}.chips{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0 4px}.tabs [aria-pressed=true],.chips [aria-pressed=true]{background:var(--deep);color:#fff;font-weight:700}
+.post{padding:20px 0;border-bottom:1px solid #e4dcc6}.post h3{font-size:24px}.post p{margin:6px 0 0;overflow-wrap:anywhere;white-space:pre-line}.post .meta{font-size:15px;color:#4b635b;margin-top:2px}.post img{display:block;width:100%;max-height:420px;object-fit:contain;border-radius:16px;background:#efe9da;margin-bottom:14px}.post .ph{height:200px;border-radius:16px;background:#efe9da;margin-bottom:14px}.post .want{padding:10px 14px;border-radius:14px;background:#ffefc4;margin-top:12px}.post .act{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.ev{display:grid;grid-template-columns:66px minmax(0,1fr);gap:16px}.day{align-self:start;border-radius:16px;background:var(--red);color:#fff;text-align:center;padding:9px 0;line-height:1.2}.day b{display:block;font:400 30px Huninn,sans-serif}.day span{font-size:14px}
+h2.rg{font-size:25px;margin:30px 0 0;color:var(--deep)}
+.none{padding:36px 0 26px;text-align:center}
+ul.todo{list-style:none;margin:0 0 24px;padding:0}.todo a{display:grid;grid-template-columns:38px minmax(0,1fr);gap:14px;padding:15px 0;border-bottom:1px solid #e4dcc6;color:inherit;text-decoration:none}.todo i{width:36px;height:36px;border-radius:18px;border:3px solid var(--line);display:grid;place-items:center}.todo .ok i{background:var(--deep);border-color:var(--deep)}.todo i svg{display:none}.todo .ok i svg{display:block}.todo b{display:block;font-size:19px;line-height:1.4}.todo small{font-size:15px;color:#4b635b}
+.barw{height:16px;border-radius:8px;background:var(--soft);overflow:hidden;margin:6px 0 10px}.barw div{height:100%;border-radius:8px;background:#e9a92c;transition:width .5s}
+#lung{display:grid;place-items:center;height:290px}#lung div{width:230px;height:230px;border-radius:50%;background:#bfe0cf;display:grid;place-items:center;transform:scale(.62);transition:transform 1s ease-in-out}#lung b{font:400 30px Huninn,sans-serif;position:absolute}
+.batt{display:flex;gap:6px;width:200px;height:58px;margin:0 auto 22px;padding:7px;border:4px solid var(--ink);border-radius:14px;position:relative}.batt:after{content:'';position:absolute;right:-14px;top:14px;width:9px;height:22px;border-radius:0 5px 5px 0;background:var(--ink)}.batt i{flex:1;border-radius:5px;background:var(--soft);transition:background .6s}.batt i.on{background:#3fa66b}
+.say{font:400 25px/1.5 Huninn,'Noto Sans TC',sans-serif;text-align:center;margin:4px 0 22px;text-wrap:balance}
+#tube{display:block;width:170px;height:210px;margin:0 auto 14px}#tube.go{animation:sh .16s linear 9 alternate}@keyframes sh{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.lot{max-width:330px;margin:0 auto 22px;padding:26px 24px;border-radius:10px;background:#fff1d0;border-top:12px solid var(--red);border-bottom:12px solid var(--red);text-align:center}.lot h2{font-size:34px;color:var(--red)}.lot p{margin:10px 0 0}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-height:94dvh;border-radius:26px 26px 0 0;background:#fffaf0;color:var(--ink);overflow-y:auto;overscroll-behavior:contain}dialog::backdrop{background:rgba(20,50,48,.5)}
+.dh{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:16px 20px 10px;background:#fffaf0}.dh h2{font-size:25px}.dh button{height:44px;padding:0 16px;border-radius:22px;background:var(--soft);font-weight:700}form,#done{padding:0 20px calc(30px + env(safe-area-inset-bottom))}
+.f{display:block;margin-top:18px}.f>span{display:block;font-weight:700;margin-bottom:6px}.f b{color:var(--red)}input:not([type=checkbox],[type=radio],[type=file]),select,textarea{width:100%;height:52px;padding:0 14px;border:2px solid var(--line);border-radius:14px;background:#fff;font:inherit;color:inherit}textarea{height:104px;padding:11px 14px;resize:vertical}input:focus,select:focus,textarea:focus{outline:0;border-color:var(--deep)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pick{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:9px}.pick label{position:relative;display:grid;place-items:center;text-align:center;line-height:1.35;min-height:52px;padding:4px 10px;border-radius:26px;background:var(--soft)}.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0}.pick label:has(:checked){background:var(--deep);color:#fff;font-weight:700}.pick label:has(:focus-visible){outline:3px solid var(--red);outline-offset:2px}
+.agree{display:grid;grid-template-columns:28px 1fr;gap:12px;margin:24px 0;padding:16px;border-radius:16px;background:#ffefc4;font-size:16px}.agree input{width:26px;height:26px;margin:1px 0 0;accent-color:var(--red)}.err{color:var(--red);font-weight:700;margin:0 0 14px}.trap{position:absolute;left:-9999px}#pv{display:block;max-width:180px;border-radius:14px;margin-top:12px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="hero"><svg class="hl" viewBox="0 0 700 150" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70C90 0 170 20 240 60C320-10 430 10 500 56C580 10 650 30 700 60V150H0Z" fill="#9ccbc4"/><path d="M0 104C140 70 300 108 420 90C540 72 640 92 700 102V150H0Z" fill="#8cc67d"/></svg>
+<svg id="art" viewBox="0 0 240 240" aria-hidden="true"></svg>
+<div class="in"><div class="tp"><a id="back" href="../">回地圖</a><a class="oa" target="_blank" rel="noopener">LINE 客服</a></div><h1 id="nm"></h1><p id="sub"></p></div></div>
+<nav id="nav" aria-label="玩樂區"></nav>
+<main id="m"></main>
+<dialog id="dg" aria-labelledby="dt"><div class="dh"><h2 id="dt"></h2><button type="button" id="dx">關閉</button></div><form id="fm" novalidate></form><div id="done" hidden></div></dialog>
+<script src="../config.js"></script><script src="../spots.js"></script>
+<script>
+const $=q=>document.querySelector(q),M=$('#m'),API=window.RICH_API,esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const mem={},get=k=>{try{return JSON.parse(localStorage.getItem('rich-'+k))??mem[k]}catch{return mem[k]}},put=(k,v)=>{mem[k]=v;try{localStorage.setItem('rich-'+k,JSON.stringify(v))}catch{}};
+const td=()=>{const d=new Date;return[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')},any=a=>a[Math.floor(Math.random()*a.length)];
+const CITY=[['ml','苗栗','中部'],['tc','台中','中部'],['ch','彰化','中部'],['nn','南投','中部'],['yl','雲林','中部'],['cy','嘉義市','南部'],['al','嘉義縣','南部'],['tn','台南','南部'],['kh','高雄','南部'],['pt','屏東','南部'],['kl','基隆','北部'],['tp','台北','北部'],['nt','新北','北部'],['ty','桃園','北部'],['hh','新竹縣','北部'],['hc','新竹市','北部'],['yi','宜蘭','東部'],['hl','花蓮','東部'],['tt','台東','東部'],['ph','澎湖','離島'],['km','金門','離島'],['mz','馬祖','離島']],cty=k=>CITY.find(c=>c[0]===k)||['','',''];
+const oaMsg=t=>'https://line.me/R/oaMessage/'+encodeURIComponent(OA)+'/?'+encodeURIComponent(t);
+const call=async b=>{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)}),j=await r.json();if(!j.ok)throw new Error(j.msg||'送出失敗，請再試一次');return j},why=e=>e instanceof TypeError||e instanceof SyntaxError?'網路不穩，請再試一次。':e.message;
+document.querySelectorAll('.oa').forEach(a=>a.href=OA_URL);
+let cur='',tick=0;
+/* ---------- 新手村 ---------- */
+const TODO=[['v','認識一位夥伴','到苗栗夥伴村，點小人看名片','../village/'],['c','做一張自己的名片','填好送審，通過就上線','../join/'],['g','幫自己充電','到加油站做三次深呼吸','#gas'],['w','抽一支財運籤','到財神廟，一天一支','#god'],['a','看看最近的活動','找一場離你近的','#act'],['o','加 LINE 客服','不會用的地方都可以問',OA_URL]];
+const did=k=>{const d=get('todo')||{};d[k]=1;put('todo',d)};
+function newbie(){const d=get('todo')||{},n=TODO.filter(t=>d[t[0]]).length;
+  M.innerHTML=`<p class="lead">${n===TODO.length?'全部完成，你已經是老村民了。帶一位新夥伴來走走吧。':'照著走一圈，就會知道這裡怎麼玩。'}</p><div class="barw" role="img" aria-label="完成 ${n} 項，共 ${TODO.length} 項"><div style="width:${n/TODO.length*100}%"></div></div><p class="sm" style="margin:0 0 8px">完成 ${n}／${TODO.length}</p><ul class="todo">${TODO.map(t=>`<li class="${d[t[0]]?'ok':''}"><a href="${t[3]}" data-t="${t[0]}"${t[0]==='o'?' target="_blank" rel="noopener"':''}><i><svg width="20" height="20" viewBox="0 0 20 20"><path d="M4 11l4 4 8-10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><b>${t[1]}</b><small>${t[2]}</small></span></a></li>`).join('')}</ul>`;
+  M.querySelector('ul').onclick=e=>{const a=e.target.closest('[data-t]');if(a&&!'gw'.includes(a.dataset.t)){did(a.dataset.t);if(a.dataset.t==='o')setTimeout(newbie,300)}}}
+/* ---------- 加油站 ---------- */
+const CHEER=['今天做到這裡，已經很好了。','慢慢來，也是在前進。','先照顧好自己，才有力氣照顧別人。','你不用一個人扛，這裡有一群夥伴。','累了就停一下，路還在那裡。','你幫過的人，都記得你。','喝口水，肩膀放鬆，再出發。','今天的小事，會變成明天的底氣。'];
+function gas(){M.innerHTML=`<div class="batt" id="bt" role="img" aria-label="電量"><i></i><i></i><i></i></div><div id="lung" hidden><div></div><b role="status"></b></div><p class="say" id="sy">做三次深呼吸，幫自己充飽電</p><button class="big" id="go" type="button">開始充電</button><p style="margin:36px 0 10px">有夥伴也累了嗎？傳一句話給他。</p><a class="sec" id="sh" target="_blank" rel="noopener">用 LINE 幫夥伴加油</a>`;
+  const share=t=>$('#sh').href='https://line.me/R/share?text='+encodeURIComponent(t+'\n\n來加油站充個電：https://imrich.tw/play/#gas');share(any(CHEER));
+  $('#go').onclick=async()=>{const me=++tick,w=ms=>new Promise(r=>setTimeout(r,ms)),ok=()=>tick===me&&cur==='gas',c=$('#lung div'),t=$('#lung b'),i=[...document.querySelectorAll('#bt i')];i.forEach(x=>x.classList.remove('on'));$('#go').hidden=$('#sy').hidden=true;$('#lung').hidden=false;await w(60);
+    for(let k=0;k<3;k++)for(const[a,s,ms]of[['吸氣',1,4000],['停一下',1,1500],['慢慢吐氣',.62,5000]]){if(!ok())return;t.textContent=a;c.style.transitionDuration=ms+'ms';c.style.transform=`scale(${s})`;await w(ms);if(!ok())return;if(s<1)i[k].classList.add('on')}
+    const s=any(CHEER);$('#lung').hidden=true;$('#sy').textContent=s;$('#go').textContent='再充一次';$('#go').hidden=$('#sy').hidden=false;share(s);did('g')}}
+/* ---------- 籤 ---------- */
+const LOTS=[['大吉','貴人已經在路上','今天多跟一個人聊聊，機會常常藏在閒話裡。'],['大吉','春雨剛好，種子發芽','之前埋下的關係開始有回音，記得主動回訊息。'],['上吉','船到江心，順風正好','想推的事今天可以開口，條件講清楚就好。'],['上吉','老朋友帶來新路','翻一翻通訊錄，問候一位很久沒聯絡的人。'],['中吉','細水長流，積少成多','先把小錢管好，記下今天的每一筆。'],['中吉','一步一步，樓會蓋高','專心做完一件事，比同時開三件更有收穫。'],['中吉','手心向下，福氣向上','今天幫別人一個小忙，善意會繞回來。'],['小吉','燈亮著，路就看得見','把目標寫下來，貼在每天看得到的地方。'],['小吉','茶要等，財也要等','遇到要你馬上決定的，先睡一晚再說。'],['平','風大，先收帆','今天適合整理帳目，大筆的支出先緩緩。'],['平','修好籬笆，再養羊','看看有沒有漏掉的帳單、合約或到期日。'],['平','休息也是在存本錢','早點睡，明天的你會比較會賺。']];
+const NUM='一二三四五六七八九十'.split(''),no=i=>i<10?NUM[i]:'十'+NUM[i-10];
+const TUBE='<svg id="tube" viewBox="0 0 170 210" aria-hidden="true"><g transform="rotate(-9 85 150)"><rect x="56" y="30" width="11" height="110" rx="5.5" fill="#d9a866"/><path d="M56 35.5a5.5 5.5 0 0 1 11 0V54H56Z" fill="#b3203a"/></g><g transform="rotate(10 85 150)"><rect x="103" y="26" width="11" height="110" rx="5.5" fill="#d9a866"/><path d="M103 31.5a5.5 5.5 0 0 1 11 0V50H103Z" fill="#b3203a"/></g><g transform="rotate(-4 85 150)"><rect x="67" y="16" width="11" height="110" rx="5.5" fill="#d9a866"/><path d="M67 21.5a5.5 5.5 0 0 1 11 0V40H67Z" fill="#b3203a"/></g><g transform="rotate(5 85 150)"><rect x="92" y="18" width="11" height="110" rx="5.5" fill="#d9a866"/><path d="M92 23.5a5.5 5.5 0 0 1 11 0V42H92Z" fill="#b3203a"/></g><g transform="rotate(0 85 150)"><rect x="79.5" y="6" width="11" height="110" rx="5.5" fill="#d9a866"/><path d="M79.5 11.5a5.5 5.5 0 0 1 11 0V30H79.5Z" fill="#b3203a"/></g><ellipse cx="85" cy="82" rx="43" ry="11" fill="#5b2f22"/><path d="M42 82C42 97 128 97 128 82V194C128 208 42 208 42 194Z" fill="#a8562f"/><path d="M42 82C42 97 128 97 128 82V94C128 109 42 109 42 94ZM42 182C42 196 128 196 128 182V194C128 208 42 208 42 194Z" fill="#7a3a20"/><rect x="66" y="112" width="38" height="66" rx="5" fill="#b3203a"/><text x="85" y="138" text-anchor="middle" font-size="25" font-family="Huninn,sans-serif" fill="#ffe39a">財</text><text x="85" y="168" text-anchor="middle" font-size="25" font-family="Huninn,sans-serif" fill="#ffe39a">運</text></svg>';
+function god(){const s=get('lot'),L=s&&s.d===td()?s.i:-1;
+  const show=i=>{const l=LOTS[i];M.innerHTML=`<div class="lot"><p class="sm" style="margin:0">第${no(i)}籤</p><h2>${l[0]}</h2><p style="font-weight:700;font-size:20px">${l[1]}</p><p>${l[2]}</p></div><a class="big" target="_blank" rel="noopener" href="https://line.me/R/share?text=${encodeURIComponent(`我在財神廟抽到「${l[0]}」：${l[1]}\n\n你也來抽一支：https://imrich.tw/play/#god`)}">分享到 LINE</a><p class="sm" style="text-align:center">今天的籤已經抽過了，明天再來。籤詩是給你打氣用的，投資和借貸請自己評估。</p>`};
+  if(LOTS[L])return show(L);
+  M.innerHTML=TUBE+'<p class="say">心裡想著一件和錢有關的事，再搖籤筒</p><button class="big" type="button" id="dr">搖籤筒</button><p class="sm" style="text-align:center">一天一支</p>';
+  $('#dr').onclick=()=>{$('#dr').disabled=true;$('#tube').classList.add('go');setTimeout(()=>{const i=Math.floor(Math.random()*LOTS.length);put('lot',{d:td(),i});did('w');if(cur==='god')show(i)},1500)}}
+/* ---------- 佈告：月下老人、圖書館、跳蚤市場、活動區 ---------- */
+const KIND={
+love:{lead:'留下自我介紹，讓月老幫你牽線。聯絡方式不會公開，由 LINE 客服居中轉達。',btn:'我要留下資料',none:'還沒有人留下資料，來當第一個吧。',ask:p=>`你好，我在月下老人看到編號 ${p.id} 的「${p.title}」，想認識他，請幫我牽線。`,cta:'請月老牽線'},
+book:{lead:'看完的書，換一本新的故事回家。',btn:'我有書要交換',none:'書架還是空的，放上第一本書吧。',ask:p=>`你好，我想換圖書館編號 ${p.id} 的《${p.title}》。`,cta:'我想換這本'},
+flea:{lead:'用不到的東西，換成你需要的。',btn:'我有東西要換',none:'攤位還是空的，擺上第一件東西吧。',ask:p=>`你好，我想換跳蚤市場編號 ${p.id} 的「${p.title}」。`,cta:'我想換這個'},
+act:{lead:'各地夥伴最近辦的活動，過期會自動收起來。',btn:'我要刊登活動',none:'這一區最近還沒有活動。',ask:p=>`你好，我想問活動編號 ${p.id}「${p.title}」。`,cta:'詢問活動'}};
+const SX={m:'善男',f:'善女'},WD='日一二三四五六',DATA={};let tab='',shown=20;
+const spotKind=k=>k==='lib'?'book':k;
+const mine=()=>get('posts')||{};
+async function board(k){const K=KIND[k],here=cur;shown=20;tab=k==='love'?'m':'';
+  M.innerHTML=`<p class="lead">${K.lead}</p><button class="big" type="button" id="add">${K.btn}</button>${k==='love'?`<div class="tabs" id="tb" style="margin-top:26px"><button type="button" data-v="m">尋善男</button><button type="button" data-v="f">尋善女</button></div>`:`<div class="chips" id="tb">${['','中部','南部','北部','東部','離島'].map(x=>`<button type="button" data-v="${x}">${x||'全部'}</button>`).join('')}</div>`}<div id="ls"></div>`;
+  $('#add').onclick=()=>openForm(k);$('#tb').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.v;shown=20;draw(k)}};draw(k);
+  if(!API){$('#ls').innerHTML='<p class="none">這裡還在準備中。</p>';return}
+  try{const j=await(await fetch(API+'?a=posts&k='+k)).json();if(!j.list)throw 0;DATA[k]=j.list;if(cur===here)draw(k)}catch{if(cur===here&&!DATA[k])$('#ls').innerHTML='<p class="none">讀取失敗，請重新整理再試一次。</p>'}}
+const seen=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;const x=e.target;seen.unobserve(x);const id=x.dataset.p;try{const s=mem['p'+id]||(await(await fetch(API+'?a=pic&id='+id)).json()).photo;if(!/^data:image\/jpeg;base64,/.test(s))throw 0;mem['p'+id]=s;const i=new Image;i.alt='';i.src=s;x.replaceWith(i)}catch{x.remove()}}),{rootMargin:'300px'});
+const contact=(p,K)=>{if(!p.contact)return`<a class="sec go" target="_blank" rel="noopener" href="${esc(oaMsg(K.ask(p)))}">${K.cta}</a>`;const c=p.contact;return c.indexOf('@')>0?`<a class="sec go" href="mailto:${esc(c)}">寫 Email 給他</a>`:`<a class="sec go" target="_blank" rel="noopener" href="https://line.me/R/ti/p/${c[0]==='@'?encodeURIComponent(c):'~'+encodeURIComponent(c)}">加他的 LINE</a>`};
+function draw(k){document.querySelectorAll('#tb button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===tab));const K=KIND[k],a=DATA[k],own=mine();if(!a){$('#ls').innerHTML='<p class="none">載入中</p>';return}
+  let L=a.filter(p=>k==='love'?p.me===tab:!tab||cty(p.city)[2]===tab);
+  if(k==='act')L=L.filter(p=>p.date>=td()).sort((x,y)=>CITY.findIndex(c=>c[0]===x.city)-CITY.findIndex(c=>c[0]===y.city)||(x.date+x.time<y.date+y.time?-1:1));
+  if(!L.length){$('#ls').innerHTML=`<p class="none">${K.none}</p>`;return}
+  let last='';$('#ls').innerHTML=L.slice(0,shown).map(p=>{const c=cty(p.city)[1],off=own[p.id]?`<button class="sec" type="button" data-off="${esc(p.id)}">${k==='act'?'取消刊登':k==='love'?'撤下我的資料':'換出去了，下架'}</button>`:'',pic=p.photo?`<div class="ph" data-p="${esc(p.id)}"></div>`:'',act=`<div class="act">${contact(p,K)}${k==='act'&&/^https:\/\//.test(p.link||'')?`<a class="sec" target="_blank" rel="noopener" href="${esc(p.link)}">活動網頁</a>`:''}${off}</div>`;
+    if(k==='act'){const d=p.date.split('-'),h=c!==last?`<h2 class="rg">${c}</h2>`:'';last=c;return h+`<article class="post">${pic}<div class="ev"><div class="day"><span>${+d[1]} 月</span><b>${+d[2]}</b><span>週${WD[new Date(+d[0],d[1]-1,+d[2]).getDay()]}</span></div><div><h3>${esc(p.title)}</h3><p class="meta">${esc([p.time,p.place].filter(Boolean).join('｜'))}</p>${p.desc?`<p>${esc(p.desc)}</p>`:''}${act}</div></div></article>`}
+    return`<article class="post">${pic}<h3>${esc(p.title)}</h3><p class="meta">${esc((k==='love'?[SX[p.me],p.age,c,p.sub]:[c,p.sub,p.cond]).filter(Boolean).join('｜'))}</p>${p.desc?`<p>${esc(p.desc)}</p>`:''}<p class="want"><strong>${k==='love'?'想認識'+(SX[p.seek]||''):'想換'}</strong>　${esc(p.want||(k==='love'?'先聊聊看':'都可以談'))}</p>${act}</article>`}).join('')+(L.length>shown?'<p class="none"><button class="sec" type="button" id="more">看更多</button></p>':'');
+  document.querySelectorAll('[data-p]').forEach(x=>seen.observe(x));if($('#more'))$('#more').onclick=()=>{shown+=20;draw(k)};
+  document.querySelectorAll('[data-off]').forEach(b=>b.onclick=async()=>{if(!confirm('確定要下架嗎？'))return;b.disabled=true;b.textContent='處理中';try{const id=b.dataset.off;await call({a:'poff',id,token:own[id]});DATA[k]=DATA[k].filter(p=>p.id!==id);draw(k)}catch(e){alert(why(e));draw(k)}})}
+/* ---------- 刊登表單 ---------- */
+const inp=(n,l,max,ph='',req=0,t='text')=>`<label class="f"><span>${l}${req?' <b>*</b>':''}</span><input name="${n}" type="${t}"${max?` maxlength="${max}"`:''} placeholder="${ph}"></label>`,area=(n,l,max,ph='')=>`<label class="f"><span>${l}</span><textarea name="${n}" maxlength="${max}" placeholder="${ph}"></textarea></label>`,sel=(n,l,o)=>`<label class="f"><span>${l} <b>*</b></span><select name="${n}"><option value="">請選擇</option>${o.map(x=>Array.isArray(x)?`<option value="${x[0]}">${x[1]}</option>`:`<option>${x}</option>`).join('')}</select></label>`,pick=(n,l,o)=>`<div class="f" role="group" aria-label="${l}"><span>${l} <b>*</b></span><div class="pick">${o.map(x=>`<label><input type="radio" name="${n}" value="${x[0]}">${x[1]}</label>`).join('')}</div></div>`,city=()=>sel('city','縣市',CITY),pic=l=>`<div class="f"><span>${l}</span><label class="sec">選照片<input type="file" accept="image/*" class="trap" id="pf"></label><img id="pv" alt="" hidden></div>`;
+const FORM={
+love:()=>inp('title','暱稱',20,'不用填本名',1)+pick('me','我是',[['m','善男'],['f','善女']])+pick('seek','想認識',[['m','善男'],['f','善女']])+`<div class="two">${sel('age','年齡',['18–29 歲','30–39 歲','40–49 歲','50–59 歲','60 歲以上'])}${city()}</div>`+inp('sub','職業',40)+area('desc','介紹自己',300,'個性、興趣、平常喜歡做什麼')+inp('want','想認識怎樣的人',120),
+book:()=>inp('title','書名',40,'',1)+inp('sub','作者',40)+`<div class="two">${sel('cond','書況',['像新的','有翻過','有劃線筆記','比較舊'])}${city()}</div>`+area('desc','為什麼推薦這本書',300)+inp('want','想換什麼',120,'例如：理財書，或免費送')+pic('書的照片'),
+flea:()=>inp('title','什麼東西',40,'例如：電熱水壺',1)+`<div class="two">${sel('cond','狀況',['全新','像新的','正常使用','有小瑕疵'])}${city()}</div>`+area('desc','說明',300,'尺寸、買多久、有沒有瑕疵')+inp('want','想換什麼',120,'例如：植栽、玩具，或都可以談')+pic('照片'),
+act:()=>inp('title','活動名稱',40,'',1)+`<div class="two">${inp('date','日期',0,'',1,'date')}${inp('time','時間',0,'',0,'time')}</div>`+city()+inp('place','地點',60,'例如：頭份市某某咖啡')+area('desc','活動內容',300,'費用、人數、要帶什麼')+inp('link','報名或介紹網頁',300,'https://')+pic('海報或照片')};
+let photo='',fk='';
+const shrink=async f=>{const u=URL.createObjectURL(f),m=new Image;m.src=u;await m.decode();const c=document.createElement('canvas'),x=c.getContext('2d');let w=640,q=.75,d;for(;;){const s=Math.min(1,w/Math.max(m.naturalWidth,m.naturalHeight));c.width=Math.max(1,Math.round(m.naturalWidth*s));c.height=Math.max(1,Math.round(m.naturalHeight*s));x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(m,0,0,c.width,c.height);d=c.toDataURL('image/jpeg',q);if(d.length<=44000)break;if(q>.5)q-=.12;else{w=Math.round(w*.85);q=.68}}URL.revokeObjectURL(u);return d};
+function openForm(k){const f=$('#fm');fk=k;photo='';$('#dt').textContent=KIND[k].btn;$('#done').hidden=true;f.hidden=false;
+  f.innerHTML=FORM[k]()+inp('contact','你的 LINE ID 或 Email',80,'',1)+(k==='love'?'<p class="sm" style="margin:8px 0 0">只有管理者看得到，用來幫你轉達。</p>':pick('show','別人怎麼找你',[['1','直接找我'],['0','請客服轉達']])+'<p class="sm" style="margin:8px 0 0">選「直接找我」，LINE ID 或 Email 會公開。選「請客服轉達」，只有管理者看得到。</p>')+`<input class="trap" name="site" tabindex="-1" autocomplete="off" aria-hidden="true"><label class="agree"><input type="checkbox" name="agree"><span>${{love:'我已滿 18 歲、目前單身，資料是我本人的。我同意把聯絡方式以外的內容公開在 imrich.tw，90 天後自動撤下。',book:'內容屬實。我同意公開在 imrich.tw，90 天後自動下架。',flea:'東西是我的，內容屬實。我同意公開在 imrich.tw，90 天後自動下架。',act:'內容屬實。我同意公開在 imrich.tw，活動結束後自動收起。'}[k]}</span></label><p class="err" role="alert" hidden></p><button class="big" id="sd">送出審核</button>`;
+  if(f.date)f.date.min=td();if($('#pf'))$('#pf').onchange=async e=>{const x=e.target.files[0];e.target.value='';if(!x)return;try{photo=await shrink(x);$('#pv').src=photo;$('#pv').hidden=false}catch{bad('這張照片打不開，請換一張。')}};
+  if(!API)bad('刊登功能還在準備中。');$('#dg').showModal();$('#dg').scrollTop=0}
+const bad=(t,n)=>{const e=$('#fm .err');e.textContent=t;e.hidden=!t;const x=n&&$('#fm').elements[n];if(x){const y=x.length&&!x.tagName?x[0]:x;y.focus();y.scrollIntoView({block:'center'})}return false};
+const NEED={title:'請填第一格。',me:'請選你是善男還是善女。',seek:'請選想認識誰。',age:'請選年齡。',cond:'請選狀況。',date:'請選日期。',city:'請選縣市。',contact:'請填 LINE ID 或 Email。',show:'請選別人怎麼找你。'};
+$('#fm').onsubmit=async e=>{e.preventDefault();const f=$('#fm').elements,d={kind:fk};for(const n of['title','sub','me','seek','age','cond','date','time','place','city','desc','want','link','contact','show'])if(f[n])d[n]=f[n].value.trim();
+  for(const n in NEED)if(n in d&&!d[n])return bad(NEED[n],n);if(d.date&&d.date<td())return bad('請選今天以後的日期。','date');if(d.link&&!/^https:\/\/\S+$/.test(d.link))return bad('網頁連結要從 https:// 開始。','link');
+  if(!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(d.contact)&&!/^@?[a-z0-9._-]{2,40}$/i.test(d.contact))return bad('LINE ID 只會有英文、數字和 . _ -，不是中文顯示名稱。','contact');if(!f.agree.checked)return bad('請先勾選同意。','agree');bad('');
+  d.show=+d.show||0;d.agree=1;const b=$('#sd');b.disabled=true;b.textContent='送出中，請稍等';
+  try{const j=await call({a:'post',d,photo,site:f.site.value}),o=mine();o[j.id]=j.token;put('posts',o);$('#fm').hidden=true;$('#done').hidden=false;$('#done').innerHTML=`<p class="say" style="margin-top:20px">送出了，審核通過就會出現</p><p>編號 <strong>${esc(j.id)}</strong>。之後要下架，用這支手機回到這一頁，按那則下面的按鈕；換手機了就把編號告訴 LINE 客服。</p><button class="big" type="button" onclick="document.querySelector('#dg').close()">知道了</button>`;$('#dg').scrollTop=0}
+  catch(x){b.disabled=false;b.textContent='送出審核';bad(why(x))}};
+$('#dx').onclick=()=>$('#dg').close();
+/* ---------- 換地方 ---------- */
+function go(){const s=SPOTS.find(s=>'#'+s.k===location.hash)||SPOTS[0];if(cur===s.k)return;cur=s.k;tick++;if($('#dg').open)$('#dg').close();document.title=s.n+'｜Rich玩樂區';$('#nm').textContent=s.n;$('#sub').textContent=s.p;$('#art').innerHTML=s.art;$('#back').href='../#'+s.k;
+  $('#nav').innerHTML=SPOTS.map(x=>`<a href="#${x.k}"${x===s?' aria-current="page"':''}>${x.n}</a>`).join('');const a=$('#nav [aria-current]');$('#nav').scrollLeft=a.offsetLeft-$('#nav').clientWidth/2+a.offsetWidth/2;scrollTo(0,0);
+  ({newbie,gas,god})[s.k]?.()??(KIND[spotKind(s.k)]&&board(spotKind(s.k)))}
+addEventListener('hashchange',go);addEventListener('pageshow',e=>{if(e.persisted&&cur==='newbie')newbie()});go();
+</script>
+</body></html>
