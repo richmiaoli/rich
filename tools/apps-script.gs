@@ -35,10 +35,35 @@ function adminUrl_() { return SITE + 'admin/#' + props_().getProperty('KEY'); }
 function mail_(subject, text) { try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), subject, text); } catch (e) { console.warn(e); } }
 function locked_(fn) { const l = LockService.getScriptLock(); l.waitLock(20000); try { return fn(); } finally { l.releaseLock(); } }
 function now_() { return Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd HH:mm:ss'); }
-function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
-function rows_(s) { return s.getLastRow() < 2 ? [] : s.getRange(2, 1, s.getLastRow() - 1, HEAD.length).getDisplayValues(); }
-function find_(s, id) { const i = rows_(s).findIndex(r => r[C.id] === id); return i < 0 ? null : { n: i + 2, v: rows_(s)[i] }; }
-function put_(s, n, v) { s.getRange(n, 1, 1, HEAD.length).setValues([v.map(safe_)]); }
+function text_(t) { return ContentService.createTextOutput(t).setMimeType(ContentService.MimeType.JSON); }
+function json_(o) { return text_(JSON.stringify(o)); }
+// 整份名單，不含照片（照片很大，第 12、13 欄留空）。要照片用 find_ 讀那一筆
+function rows_(s) {
+const n = s.getLastRow() - 1;
+if (n < 1) return [];
+const a = s.getRange(2, 1, n, 11).getDisplayValues(), b = s.getRange(2, 14, n, 4).getDisplayValues();
+return a.map((r, i) => r.concat(['', ''], b[i]));
+}
+function at_(s, id, w) {
+const n = s.getLastRow() - 1, i = n < 1 ? -1 : s.getRange(2, 1, n, 1).getDisplayValues().findIndex(r => r[0] === id);
+return i < 0 ? null : { n: i + 2, v: s.getRange(i + 2, 1, 1, w).getDisplayValues()[0] };
+}
+function find_(s, id) { return at_(s, id, HEAD.length); }
+function put_(s, n, v) { s.getRange(n, 1, 1, HEAD.length).setValues([v.map(safe_)]); stale_('list'); }
+// 公開名單先存 5 分鐘，大家共用；資料一有更新就作廢重讀
+function stale_(k) { SpreadsheetApp.flush(); const c = CacheService.getScriptCache(); c.put(k + '_gen', Utilities.getUuid(), 600); c.remove(k + '_n'); }
+function cached_(k, make) {
+const c = CacheService.getScriptCache(), n = c.get(k + '_n');
+if (n) {
+const p = n.split(':'), ks = Array.from({ length: +p[1] }, (_, i) => k + '_' + p[0] + '_' + i), m = c.getAll(ks);
+if (ks.every(x => m[x] != null)) return ks.map(x => m[x]).join('');
+}
+const gen = c.get(k + '_gen'), t = make().replace(/[\ud800-\udfff]/g, x => '\\u' + x.charCodeAt(0).toString(16)), id = Utilities.getUuid().slice(0, 8), o = {};
+let i = 0;
+for (let j = 0; j < t.length; j += 30000) o[k + '_' + id + '_' + i++] = t.slice(j, j + 30000);
+try { if (c.get(k + '_gen') === gen) { c.putAll(o, 330); c.put(k + '_n', id + ':' + i, 300); } } catch (e) { console.warn(e); }
+return t;
+}
 // 開頭是 = + - @ 的文字會被試算表當成公式，前面補一個單引號
 function safe_(v) { v = String(v == null ? '' : v); return /^[=+\-@']/.test(v) ? "'" + v : v; }
 function pubSlug_(r) { return isPublic_(r) ? JSON.parse(r[C.pub]).slug : ''; }
@@ -90,17 +115,18 @@ t[C.pub] = JSON.stringify(public_(t[C.id], o, done, !!ph)); t[C.pubPhoto] = ph;
 }
 function doGet(e) {
 const q = (e && e.parameter) || {}, first = !props_().getProperty('SHEET');
+if (!first && q.a === 'list') return text_(cached_('list', () => list_(sheet_())));
+if (!first && (q.a === 'posts' || q.a === 'pic')) return json_(postGet_(q)); // 在 posts.gs
 const s = first ? locked_(sheet_) : sheet_();
 if (first) mail_('Rich夥伴村審核頁（請收藏）', '這是你的審核頁，請加入書籤，不要傳給別人：\n' + adminUrl_() + '\n\n資料存在這份試算表：\n' + s.getParent().getUrl());
-if (q.a === 'posts' || q.a === 'pic') return json_(postGet_(q)); // 在 posts.gs
 if (q.a === 'one') {
 const k = String(q.id || '').toLowerCase(), v = rows_(s).find(r => isPublic_(r) && (r[C.id] === k || pubSlug_(r) === k || r[C.base] === k));
-return json_(v ? { ok: 1, p: JSON.parse(v[C.pub]), photo: v[C.pubPhoto] } : { ok: 0 });
+return json_(v ? { ok: 1, p: JSON.parse(v[C.pub]), photo: find_(s, v[C.id]).v[C.pubPhoto] } : { ok: 0 });
 }
 if (q.a === 'slug') return json_({ ok: 1, bad: slugBad_(s, String(q.s || '').toLowerCase(), [String(q.id || '')], pick_(q.base, ORIG, '')) });
-const list = rows_(s).filter(isPublic_).map(r => JSON.parse(r[C.pub])).filter(p => !q.c || p.city === q.c);
-return json_({ ok: 1, list: list });
+return text_(list_(s));
 }
+function list_(s) { return JSON.stringify({ ok: 1, list: rows_(s).filter(isPublic_).map(r => JSON.parse(r[C.pub])) }); }
 function doPost(e) {
 try {
 const b = JSON.parse(e.postData.contents);
@@ -160,7 +186,8 @@ return res;
 function auth_(key) { if (!key || key !== props_().getProperty('KEY')) throw new Error('沒有權限'); }
 function adminList_(key) {
 auth_(key);
-const all = rows_(sheet_());
+const s = sheet_(), all = rows_(s);
+all.forEach((r, i) => { if ([WAIT, EDIT].indexOf(r[C.st]) >= 0) r[C.photo] = s.getRange(i + 2, C.photo + 1).getDisplayValue(); });
 const prev = r => { const t = r[C.to] && all.find(x => x[C.id] === r[C.to]); return t ? JSON.parse(t[C.data] || 'null') : r[C.st] === EDIT && r[C.pub] ? JSON.parse(r[C.pub]) : null; };
 return all.filter(r => r[C.st] !== DONE).map(r => ({ old: prev(r), open: r[C.st] === EDIT && !isPublic_(r) ? 1 : 0, was: (all.find(x => x[C.id] === r[C.to]) || [])[C.contact] || '', base: r[C.base], id: r[C.id], st: r[C.st], city: r[C.city], sent: r[C.sent], live: isPublic_(r) ? 1 : 0, d: JSON.parse(r[C.data] || '{}'), photo: [WAIT, EDIT].indexOf(r[C.st]) >= 0 ? r[C.photo] : '' })).reverse();
 }

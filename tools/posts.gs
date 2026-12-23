@@ -10,9 +10,10 @@ let s = ss.getSheetByName('佈告');
 if (!s) { s = ss.insertSheet('佈告', 1); s.getRange('A:L').setNumberFormat('@'); s.getRange(1, 1, 1, PH.length).setValues([PH]); s.setFrozenRows(1); }
 return s;
 }
-function prows_(s) { return s.getLastRow() < 2 ? [] : s.getRange(2, 1, s.getLastRow() - 1, PH.length).getDisplayValues(); }
-function pfind_(s, id) { const a = prows_(s), i = a.findIndex(r => r[PC.id] === id); return i < 0 ? null : { n: i + 2, v: a[i] }; }
-function pput_(s, n, v) { s.getRange(n, 1, 1, PH.length).setValues([v.map(safe_)]); }
+// 不含照片和修改密碼；要照片用 pfind_ 讀那一筆
+function prows_(s) { return s.getLastRow() < 2 ? [] : s.getRange(2, 1, s.getLastRow() - 1, 10).getDisplayValues().map(r => r.concat(['', ''])); }
+function pfind_(s, id) { return at_(s, id, PH.length); }
+function pput_(s, n, v) { s.getRange(n, 1, 1, PH.length).setValues([v.map(safe_)]); stale_('posts'); }
 function pday_(d) { return Utilities.formatDate(d, 'Asia/Taipei', 'yyyy-MM-dd'); }
 // 活動過了日期、其他類別滿 90 天，就不再顯示
 function plive_(r) {
@@ -46,10 +47,9 @@ delete p.agree;
 return p;
 }
 function postGet_(q) {
-const s = psheet_();
-if (q.a === 'pic') { const r = pfind_(s, String(q.id || '')); return { ok: 1, photo: r && plive_(r.v) ? r.v[PC.photo] : '' }; }
-const a = prows_(s).filter(plive_).map(r => JSON.parse(r[PC.pub])).filter(p => !q.k || p.kind === q.k);
-return { ok: 1, list: a.reverse() };
+if (q.a === 'pic') { const r = pfind_(psheet_(), String(q.id || '')); return { ok: 1, photo: r && plive_(r.v) ? r.v[PC.photo] : '' }; }
+const a = JSON.parse(cached_('posts', () => JSON.stringify(prows_(psheet_()).filter(plive_).map(r => JSON.parse(r[PC.pub])).reverse())));
+return { ok: 1, list: a.filter(p => !q.k || p.kind === q.k) };
 }
 function postSet_(b) {
 if (b.a === 'post') return postNew_(b);
@@ -59,7 +59,7 @@ if (!r || !b.token || r.v[PC.token] !== b.token) throw new Error('找不到這�
 r.v[PC.st] = OFF; r.v[PC.pub] = ''; r.v[PC.photo] = ''; pput_(s, r.n, r.v); return { ok: 1 };
 });
 auth_(b.key);
-if (b.a === 'plist') return { ok: 1, list: prows_(psheet_()).filter(r => r[PC.st] === WAIT || plive_(r)).map(r => ({ id: r[PC.id], st: r[PC.st], sent: r[PC.sent], d: JSON.parse(r[PC.data]), photo: r[PC.st] === WAIT ? r[PC.photo] : '' })).reverse() };
+if (b.a === 'plist') { const s = psheet_(), a = prows_(s); a.forEach((r, i) => { if (r[PC.st] === WAIT) r[PC.photo] = s.getRange(i + 2, PC.photo + 1).getDisplayValue(); }); return { ok: 1, list: a.filter(r => r[PC.st] === WAIT || plive_(r)).map(r => ({ id: r[PC.id], st: r[PC.st], sent: r[PC.sent], d: JSON.parse(r[PC.data]), photo: r[PC.st] === WAIT ? r[PC.photo] : '' })).reverse() }; }
 return locked_(() => {
 const s = psheet_(), r = pfind_(s, String(b.id || ''));
 if (!r) throw new Error('找不到這則資料');
