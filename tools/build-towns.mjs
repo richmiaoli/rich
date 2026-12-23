@@ -19,8 +19,8 @@ for(const s of ctx.S){const slug=ctx.TOWN[s.k];if(!slug||s.k==='ml')continue;con
  t=once(t,'點小人，認識苗栗的夥伴',`點小人，認識${N}的夥伴`);
  t=t.replace(/<meta name="claude:search"[^\n]*\n/,'');
  t=once(t,'<path fill="#c0603c" fill-rule="evenodd" d="M34 136','@@A').replace(/@@A[\s\S]*?(?=<path d="M0 222C70 206)/,'');
- t=once(t,'214 216C280 220 340 208 390 214V250H0Z" fill="#8cc27a"/>\n',`214 216C280 220 340 208 390 214V250H0Z" fill="#8cc27a"/>\n<svg x="150" y="8" width="232" height="232" viewBox="0 0 240 240">${ctx.ART[s.k]()}</svg>\n`);
- t=once(t,'也能走進店家玩</p></header>',`也能走進店家玩</p></header>\n<a href="../../join/?city=${s.k}" style="position:absolute;z-index:1;left:max(20px,5vw);bottom:26px;height:48px;line-height:48px;padding:0 20px;border-radius:24px;background:var(--red);color:#fff;font-weight:700;text-decoration:none;box-shadow:0 4px 0 #7f1427">加入${N}村</a>`);
+ t=once(t,'214 216C280 220 340 208 390 214V250H0Z" fill="#8cc27a"/>\n',`214 216C280 220 340 208 390 214V250H0Z" fill="#8cc27a"/>\n`);
+ t=once(t,'也能走進店家玩</p></header>',`也能走進店家玩</p></header>\n<svg viewBox="0 0 240 240" aria-hidden="true" style="z-index:1;left:auto;right:max(4px,calc(50% - 330px));bottom:12px;width:244px;height:244px">${ctx.ART[s.k]()}</svg>\n<a href="../../join/?city=${s.k}" style="position:absolute;z-index:2;left:max(20px,5vw);bottom:26px;height:48px;line-height:48px;padding:0 20px;border-radius:24px;background:var(--red);color:#fff;font-weight:700;text-decoration:none;box-shadow:0 4px 0 #7f1427">加入${N}村</a>`);
  const kind=PALM.includes(s.k)?'palm':PINE.includes(s.k)?'pine':'';
  t=t.replace(/<g id="tung">.*<\/g>\n/,m=>kind?`<g id="tung">${TREE[kind]}</g>\n`:m.replace(/<g fill="#fff">[\s\S]*$/,'</g>\n'));
  t=once(t,'<h2>龍騰斷橋</h2>',`<h2>${s.p}</h2>`);
