@@ -53,7 +53,19 @@ dialog::backdrop{background:rgba(20,50,48,.5)}
 .spot .n{display:block;font-size:18px}.spot small{font-size:13px;display:block}
 .spot.go{background:#ffe39a}
 .spot em{position:absolute;right:-3px;top:-6px;padding:2px 9px;border-radius:11px;background:var(--red);color:#fff;font-style:normal;font-size:13px;font-weight:700}
-@media(max-height:620px){header p{display:none}#bike{height:236px}#gps{top:26px;height:150px}}
+#seek{position:absolute;z-index:3;left:18px;right:18px;max-width:440px;top:calc(92px + env(safe-area-inset-top));height:48px;padding:0 16px;border-radius:24px;background:#fff;display:flex;align-items:center;gap:10px;font-size:16px;color:#4b635b;box-shadow:0 4px 0 rgba(31,59,51,.2);text-align:left}
+#find{height:92dvh;max-height:92dvh}
+.ask{padding:0 18px}.ask label{display:block;font-size:15px;margin-bottom:6px}
+#q{width:100%;height:52px;padding:0 16px;border:2px solid var(--deep);border-radius:16px;background:#fff;font:inherit;font-size:18px;color:inherit}
+#hot{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}#hot button{height:40px;padding:0 15px;border-radius:20px;background:#d9eef0;font-size:15px}#hot button[aria-pressed=true]{background:var(--deep);color:#fff}
+#cnt{margin:12px 18px 2px;font-size:15px}
+#rows{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 18px calc(24px + env(safe-area-inset-bottom))}
+.row{display:grid;grid-template-columns:52px minmax(0,1fr);gap:13px;padding:13px 0;border-bottom:1px solid #e4dcc6;color:inherit;text-decoration:none}
+.row i{width:52px;height:52px;border-radius:26px;display:grid;place-items:center;color:#fff;font:400 24px Huninn,'Noto Sans TC',sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.row .n{font-size:20px;margin-right:8px}.row .at{font-size:14px;color:var(--deep);font-weight:700}.row span.j{display:block;font-size:15px}
+.row small{display:block;font-size:14px;line-height:1.55;color:#4b635b}mark{background:#ffe39a;color:inherit;border-radius:3px}
+.none{padding:20px 0;text-align:center}.none button{height:48px;padding:0 22px;border-radius:24px;background:var(--red);color:#fff;font-weight:700}
+@media(max-height:620px){#seek{top:calc(66px + env(safe-area-inset-top));height:44px}header p{display:none}#bike{height:236px}#gps{top:26px;height:150px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -61,6 +73,7 @@ dialog::backdrop{background:rgba(20,50,48,.5)}
 <div id="ride">
   <canvas id="road" role="img" aria-label="騎車的第一人稱視角，前方道路兩旁是台灣各縣市的景點"></canvas>
   <header><div><h1>Rich台灣夥伴村</h1><p>騎到想去的地區，認識那裡的夥伴</p></div><button id="open" type="button">選地區</button></header>
+  <button id="seek" type="button"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500" fill="none" stroke="#b3203a" stroke-width="2.600"/><path d="M15.500 15.500L21 21" stroke="#b3203a" stroke-width="2.600" stroke-linecap="round"/></svg>搜尋夥伴：地區、職業、標籤</button>
   <div id="bike">
     <svg viewBox="0 0 620 276" aria-hidden="true">
       <g fill="none" stroke="#2b4348" stroke-width="7" stroke-linecap="round"><path d="M190 178C160 150 142 120 132 84"/><path d="M430 178C460 150 478 120 488 84"/></g>
@@ -77,6 +90,8 @@ dialog::backdrop{background:rgba(20,50,48,.5)}
   <div id="fade"></div>
 </div>
 <dialog id="pick" aria-labelledby="pt"><div class="bar"><h2 id="pt">想去哪個地區？</h2><button type="button" id="shut">關閉</button></div><div id="list"></div></dialog>
+<dialog id="find" aria-labelledby="ft"><div class="bar"><h2 id="ft">搜尋夥伴</h2><button type="button" id="fshut">關閉</button></div>
+<div class="ask"><label for="q">輸入地區、職業、標籤或名字</label><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="例如：頭份、設計、羽球"><div id="hot"></div></div><p id="cnt" role="status"></p><div id="rows"></div></dialog>
 <script>
 /* ---------- 景點插畫（240x240，地面 y=236） ---------- */
 const R=(x,y,w,h,f,q=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}"/>`,
@@ -186,12 +201,28 @@ cv.addEventListener('pointerup',e=>{if(!dn)return;const x=e.clientX,y=e.clientY,
   if(Math.max(Math.abs(dx),Math.abs(dy))>34){step((Math.abs(dy)>Math.abs(dx)?dy:-dx)>0?1:-1);return}
   const h=hits.slice().reverse().find(h=>Math.abs(x-h.x)<Math.max(26,h.w*.46)&&y<h.y+18&&y>h.y-h.w*1.08);if(!h)return;
   if(h.i===Math.round(pos)&&!tw)enter(mod(h.i,N));else ride(h.i)});
-let wl=0;addEventListener('wheel',e=>{if($('#pick').open||e.timeStamp-wl<650||Math.abs(e.deltaY)<8)return;wl=e.timeStamp;step(e.deltaY>0?1:-1)},{passive:true});
+let wl=0;addEventListener('wheel',e=>{if($('dialog[open]')||e.timeStamp-wl<650||Math.abs(e.deltaY)<8)return;wl=e.timeStamp;step(e.deltaY>0?1:-1)},{passive:true});
 $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
-addEventListener('keydown',e=>{if($('#pick').open)return;if(e.key==='ArrowRight'||e.key==='ArrowUp')step(1);if(e.key==='ArrowLeft'||e.key==='ArrowDown')step(-1)});
+addEventListener('keydown',e=>{if($('dialog[open]'))return;if(e.key==='ArrowRight'||e.key==='ArrowUp')step(1);if(e.key==='ArrowLeft'||e.key==='ArrowDown')step(-1)});
 $('#list').innerHTML=['中部','南部','北部','東部','離島'].map(g=>`<h3>${g}</h3><div class="grid">`+S.filter(o=>o.g===g).map(o=>`<button type="button" class="spot${OPEN[o.k]?' go':''}" data-i="${o.i}">${o.svg.replace('width="720" height="720"','aria-hidden="true"')}<span class="n">${o.n}</span><small>${o.p}</small>${OPEN[o.k]?'<em>已開村</em>':''}</button>`).join('')+'</div>').join('');
 $('#open').onclick=()=>$('#pick').showModal();$('#shut').onclick=()=>$('#pick').close();
 $('#pick').onclick=e=>{if(e.target===$('#pick'))return $('#pick').close();const b=e.target.closest('[data-i]');if(b){$('#pick').close();rideTo(+b.dataset.i)}};
+/* 搜尋夥伴：打開時才下載名單（partners.json 由 tools/build-partners.py 產生） */
+let PP=null;const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]),norm=s=>String(s).toLowerCase().replace(/臺/g,'台'),
+hi=(s,ws)=>{const n=norm(s);let o='',i=0;while(i<s.length){const w=ws.find(w=>n.startsWith(w,i));if(w){o+='<mark>'+esc(s.slice(i,i+w.length))+'</mark>';i+=w.length}else o+=esc(s[i++])}return o};
+const cty=c=>S.find(o=>o.k===c)||{n:'',g:''},MAX=40;
+function search(){const v=$('#q').value.trim(),ws=norm(v).split(/[\s,，、]+/).filter(Boolean);document.querySelectorAll('#hot button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===v));
+  if(!PP)return;
+  const res=PP.map(p=>{const top=norm([p.n,p.j,p.a,p.p,cty(p.c).n,cty(p.c).g,...p.t].join(' ')),all=top+' '+norm([p.g,p.s,p.l].join(' '));return ws.every(w=>all.includes(w))?{p,k:ws.filter(w=>top.includes(w)).length}:null}).filter(Boolean).sort((a,b)=>b.k-a.k);
+  $('#cnt').textContent=ws.length?`找到 ${res.length} 位夥伴`:`目前有 ${PP.length} 位夥伴`;
+  if(!res.length){const o=S.find(o=>ws.some(w=>o.n.startsWith(w)||w.startsWith(o.n)));$('#rows').innerHTML=`<div class="none"><p>${o&&!OPEN[o.k]?esc(o.n)+'的夥伴村還在籌備中。':'沒有找到，換個短一點的關鍵字試試。'}</p>${o?`<button type="button" data-go="${o.i}">騎去${esc(o.n)}看看</button>`:''}</div>`;return}
+  $('#rows').innerHTML=res.slice(0,MAX).map(({p})=>{const ex=ws.length?[['天賦',p.g],['專長',p.s],['興趣',p.l]].filter(([,x])=>x&&ws.some(w=>norm(x).includes(w))):[],c=cty(p.c).n;
+    return`<a class="row" href="${esc(p.u)}"><i style="background:${esc(p.k)}" aria-hidden="true">${esc([...p.n][0])}</i><div><span class="n">${hi(p.n,ws)}</span><span class="at">${hi(p.a.startsWith(c)?p.a:c+' '+p.a,ws)}</span><span class="j">${hi(p.j,ws)}</span><small>${p.t.map(x=>'#'+hi(x,ws)).join('　')}</small>${ex.map(([a,x])=>`<small>${a}：${hi(x,ws)}</small>`).join('')}</div></a>`}).join('')+(res.length>MAX?`<p class="none">還有 ${res.length-MAX} 位，多打一個關鍵字會更準。</p>`:'')}
+async function openFind(){$('#find').showModal();if(!PP){$('#cnt').textContent='名單載入中';try{const r=await fetch('partners.json',{cache:'no-cache'});if(!r.ok)throw 0;PP=await r.json()}catch{$('#cnt').textContent='名單載入失敗，請關閉後再試一次。';return}}search()}
+$('#hot').innerHTML=['頭份','工程師','設計','公益','羽球','旅遊'].map(x=>`<button type="button" aria-pressed="false">${x}</button>`).join('');
+$('#hot').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#q').value=$('#q').value.trim()===b.textContent?'':b.textContent;search()};
+$('#q').oninput=search;$('#q').onkeydown=e=>{if(e.key==='Enter')$('#q').blur()};$('#seek').onclick=openFind;$('#fshut').onclick=()=>$('#find').close();
+$('#find').onclick=e=>{if(e.target===$('#find'))return $('#find').close();const b=e.target.closest('[data-go]');if(b){$('#find').close();rideTo(+b.dataset.go)}};
 addEventListener('pageshow',e=>{if(e.persisted){leaving=0;zoom=0;$('#fade').classList.remove('on')}});
 if(document.fonts)document.fonts.ready.then(()=>dirty=1);
 if(!still&&from<0)ride(0,4200);
