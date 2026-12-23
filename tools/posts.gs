@@ -25,19 +25,20 @@ const k = pick_(d.kind, Object.keys(PK), '');
 if (!k) throw new Error('類別不正確');
 const o = {
 kind: k, title: str_(d.title, 40), sub: str_(d.sub, 40), city: pick_(d.city, CITY, ''), cond: str_(d.cond, 12), desc: str_(d.desc, 300), want: str_(d.want, 120),
-contact: str_(d.contact, 80), show: d.show && k !== 'love' ? 1 : 0, agree: d.agree ? 1 : 0
+contact: str_(d.contact, 80), show: d.show || k === 'love' ? 1 : 0, agree: d.agree ? 1 : 0
 };
 if (k === 'love') { o.me = pick_(d.me, ['m', 'f'], ''); o.seek = pick_(d.seek, ['m', 'f'], ''); o.age = pick_(d.age, ['18–29 歲', '30–39 歲', '40–49 歲', '50–59 歲', '60 歲以上'], ''); }
 if (k === 'act') { o.date = /^\d{4}-\d\d-\d\d$/.test(d.date || '') ? d.date : ''; o.time = /^\d\d:\d\d$/.test(d.time || '') ? d.time : ''; o.place = str_(d.place, 60); o.link = url_(d.link); }
 if (!o.title) throw new Error('請填第一格');
 if (!o.city) throw new Error('請選縣市');
-if (!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(o.contact) && !/^@?[a-z0-9._-]{2,40}$/i.test(o.contact)) throw new Error('請填正確的 LINE ID 或 Email');
+if (k === 'love') { o.contact = o.contact.replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/[\/?].*$/, '').replace(/^@/, ''); if (!/^[a-z0-9._]{1,30}$/i.test(o.contact)) throw new Error('請填正確的 IG 帳號'); }
+else if (!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(o.contact) && !/^@?[a-z0-9._-]{2,40}$/i.test(o.contact)) throw new Error('請填正確的 LINE ID 或 Email');
 if (k === 'love' && (!o.me || !o.seek || !o.age)) throw new Error('請選好你是誰、想認識誰和年齡');
 if (k === 'act' && !(o.date >= pday_(new Date()))) throw new Error('請選今天以後的日期');
 if (!o.agree) throw new Error('需要勾選同意');
 return o;
 }
-// 沒選公開的聯絡方式不會出現，由客服轉達
+// 沒選公開的聯絡方式不會出現，由客服轉達。交友一律公開 IG，讓人自己私訊
 function ppub_(id, o, photo) {
 const p = Object.assign({}, o, { id: id, photo: photo ? 1 : 0 });
 if (!o.show) delete p.contact;
