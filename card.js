@@ -2,7 +2,7 @@
 (()=>{
 const BASE=document.currentScript.dataset.base;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),ok=u=>/^https:\/\//i.test(u||'');
-const CITY={ml:'苗栗',tc:'台中',ch:'彰化',nn:'南投',yl:'雲林',cy:'嘉義市',al:'嘉義縣',ph:'澎湖',tn:'台南',kh:'高雄',pt:'屏東',tt:'台東',hl:'花蓮',yi:'宜蘭',kl:'基隆',mz:'馬祖',km:'金門',tp:'台北',nt:'新北',ty:'桃園',hh:'新竹縣',hc:'新竹市'};
+const CITY={ml:'苗栗',tc:'台中',ch:'彰化',nn:'南投',yl:'雲林',cy:'嘉義',al:'嘉義',ph:'澎湖',tn:'台南',kh:'高雄',pt:'屏東',tt:'台東',hl:'花蓮',yi:'宜蘭',kl:'基隆',mz:'馬祖',km:'金門',tp:'台北',nt:'新北',ty:'桃園',hh:'新竹',hc:'新竹'};
 const IC={ig:'<rect x="4" y="4" width="24" height="24" rx="7"/><circle cx="16" cy="16" r="5.500"/><circle cx="23" cy="9" r="1"/>',line:'<path d="M16 5C9 5 4 9.500 4 15C4 20 8 24 14 25L13.500 28.500L19 24.700C24.500 23.700 28 19.800 28 15C28 9.500 23 5 16 5Z"/>',email:'<rect x="4" y="7" width="24" height="18" rx="3"/><path d="M5 9L16 18L27 9"/>',web:'<circle cx="16" cy="16" r="12"/><path d="M4 16H28M16 4C10 11 10 21 16 28C22 21 22 11 16 4"/>',fb:'<path d="M18 28V17H22L22.700 12.500H18V9.800C18 8.400 18.700 7.500 20.500 7.500H23V3.800C22.300 3.700 21 3.500 19.700 3.500C16 3.500 13.500 5.700 13.500 9.500V12.500H9.500V17H13.500V28"/>'};
 const GO='<svg class="go" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3L12 9L6 15"/></svg>';
 const link=(k,t,s,u)=>`<a href="${esc(u)}" target="_blank" rel="noopener"><i><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg></i><span><b>${t}</b><small>${esc(s)}</small></span>${GO}</a>`;

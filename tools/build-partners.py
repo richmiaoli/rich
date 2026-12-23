@@ -19,7 +19,7 @@ def extra(p, u):
     if m: d['ph'] = u + os.path.basename(m[1])
     return d
 
-VILLAGES = {'ml': 'village/index.html'}   # 縣市代號要和首頁 index.html 的代號一致
+VILLAGES = {'ml': 'village/miaoli/index.html'}   # 縣市代號要和首頁 index.html 的代號一致
 out, ALL = [], []
 for code, path in VILLAGES.items():
     for line in open(path, encoding='utf8'):

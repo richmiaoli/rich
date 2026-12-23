@@ -10,7 +10,7 @@
 <body><p id="wait">名片打開中</p>
 <script>
 /* 中文網址也能到：imrich.tw/village/台中 */
-{const m=decodeURIComponent(location.pathname).match(/^\/village\/([^/]+)\/?$/),T={'苗栗':'','miaoli':'','台中':'taichung','彰化':'changhua','南投':'nantou','雲林':'yunlin','嘉義市':'chiayicity','嘉義':'chiayi','澎湖':'penghu','台南':'tainan','高雄':'kaohsiung','屏東':'pingtung','台東':'taitung','花蓮':'hualien','宜蘭':'yilan','基隆':'keelung','馬祖':'matsu','金門':'kinmen','台北':'taipei','新北':'newtaipei','桃園':'taoyuan','新竹':'hsinchu','新竹市':'hsinchucity'};
+{const m=decodeURIComponent(location.pathname).match(/^\/village\/([^/]+)\/?$/),T={'苗栗':'miaoli','台中':'taichung','彰化':'changhua','南投':'nantou','雲林':'yunlin','嘉義':'chiayi','澎湖':'penghu','台南':'tainan','高雄':'kaohsiung','屏東':'pingtung','台東':'taitung','花蓮':'hualien','宜蘭':'yilan','基隆':'keelung','馬祖':'matsu','金門':'kinmen','台北':'taipei','新北':'newtaipei','桃園':'taoyuan','新竹':'hsinchu'};
 if(m){const n=m[1].toLowerCase().replace(/臺/g,'台'),k=n in T?n:n.replace(/[縣市]$/,'');location.replace(k in T?'/village/'+(T[k]&&T[k]+'/'):'/')}}
 </script><script src="/config.js"></script><script src="/figure.js"></script><script src="/card.js" data-base=""></script>
 </body></html>

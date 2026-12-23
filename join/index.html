@@ -107,7 +107,7 @@ details{margin-top:18px;border-radius:16px;background:#f1eee2;padding:0 16px}sum
 <script src="../config.js"></script><script src="../figure.js"></script><script src="../card.js"></script>
 <script>
 const $=q=>document.querySelector(q),F=$('#fm').elements,API=window.RICH_API;
-const CITY=[['ml','苗栗'],['tc','台中'],['ch','彰化'],['nn','南投'],['yl','雲林'],['cy','嘉義市'],['al','嘉義縣'],['tn','台南'],['kh','高雄'],['pt','屏東'],['kl','基隆'],['tp','台北'],['nt','新北'],['ty','桃園'],['hh','新竹縣'],['hc','新竹市'],['yi','宜蘭'],['hl','花蓮'],['tt','台東'],['ph','澎湖'],['km','金門'],['mz','馬祖']];
+const CITY=[['ml','苗栗'],['tc','台中'],['ch','彰化'],['nn','南投'],['yl','雲林'],['al','嘉義'],['tn','台南'],['kh','高雄'],['pt','屏東'],['kl','基隆'],['tp','台北'],['nt','新北'],['ty','桃園'],['hh','新竹'],['yi','宜蘭'],['hl','花蓮'],['tt','台東'],['ph','澎湖'],['km','金門'],['mz','馬祖']];
 CITY.forEach(([v,n])=>F.city.add(new Option(n,v)));
 const OPT={hair:[['short','短髮'],['part','旁分'],['buzz','平頭'],['curly','捲髮'],['bob','短鮑伯'],['long','長髮'],['tail','馬尾'],['bun','包頭']],hc:['#2b2320','#4a2c22','#6b3f2a','#a9713a','#8d8a86'],skin:['#fbdcc0','#f3c6a0','#e5b088','#b98058'],top:['#d9405a','#e8806f','#f2b53b','#5aa58c','#3f7fb5','#5b6fb8','#7a4d9e','#f7f3e6'],prop:[['','不拿'],['cup','飲料'],['book','書'],['camera','相機'],['flower','花'],['racket','球拍'],['ball','水晶球'],['orange','橘子'],['chess','象棋']]};
 const CN={'#2b2320':'黑','#4a2c22':'深棕','#6b3f2a':'棕','#a9713a':'淺棕','#8d8a86':'灰','#fbdcc0':'白皙','#f3c6a0':'自然','#e5b088':'小麥','#b98058':'深','#d9405a':'紅','#e8806f':'珊瑚','#f2b53b':'黃','#5aa58c':'綠','#3f7fb5':'藍','#5b6fb8':'靛','#7a4d9e':'紫','#f7f3e6':'米白'};

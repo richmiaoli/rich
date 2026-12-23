@@ -133,6 +133,7 @@ const b = JSON.parse(e.postData.contents);
 if (b.site) return json_({ ok: 1, id: 'x', token: 'x' }); // 隱藏欄位有填，視為機器人
 if (['post', 'poff', 'plist', 'pset'].indexOf(b.a) >= 0) return json_(postSet_(b)); // 在 posts.gs
 if (b.a === 'slugset') return json_(slugSet_(b));
+if (b.a === 'mood') return json_(moodSet_(b));
 if (b.a === 'mine') return json_(mine_(b));
 if (b.a === 'off') return json_(off_(b));
 if (b.a === 'alist') return json_({ ok: 1, list: adminList_(b.key) });
@@ -241,6 +242,22 @@ o.looked = 1;
 r.v[C.data] = JSON.stringify(d); r.v[C.pub] = JSON.stringify(p);
 put_(s, r.n, r.v);
 return only ? 2 : 1;
+}
+// 在村子裡點開小人直接換心情便利貼，不用審核。Email 要和登記的一樣，10 分鐘內最多錯 8 次
+function moodSet_(b) {
+const id = str_(b.id, 10), c = CacheService.getScriptCache(), k = 'try_' + id;
+return locked_(() => {
+const n = Number(c.get(k)) || 0;
+if (n >= 8) throw new Error('試太多次了，請 10 分鐘後再試');
+const s = sheet_(), r = find_(s, id);
+if (!r || !isPublic_(r.v)) throw new Error('找不到這位夥伴，請重新整理再試');
+const d = JSON.parse(r.v[C.data]), p = JSON.parse(r.v[C.pub]), m = str_(b.email, 80).toLowerCase();
+if (!m || String(d.email || '').toLowerCase() !== m) { c.put(k, String(n + 1), 600); throw new Error('Email 和登記的不一樣，只有本人可以貼'); }
+d.mood = p.mood = str_(b.mood, 20);
+r.v[C.data] = JSON.stringify(d); r.v[C.pub] = JSON.stringify(p);
+put_(s, r.n, r.v);
+return { ok: 1, mood: d.mood };
+});
 }
 function keepSlug_(v, t) { const d = JSON.parse(v[C.data]), was = JSON.parse(t[C.data]); if (d.looked) LK.forEach(k => { d[k] = was[k]; }); d.slug = t[C.slug]; v[C.slug] = d.slug; v[C.data] = JSON.stringify(d); }
 function slugSet_(b) {
