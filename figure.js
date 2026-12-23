@@ -28,3 +28,5 @@ const hex=(v,d)=>/^#[0-9a-f]{6}$/i.test(v||'')?v:d;
 window.cleanLook=l=>{l=l||{};return{hair:HAIR[l.hair]?l.hair:'short',hc:hex(l.hc,'#2b2320'),skin:hex(l.skin,'#f8d3b0'),top:hex(l.top,'#3f7fb5'),leg:'#33475b',glasses:l.glasses?1:0,beard:l.beard?1:0,hat:hex(l.hat,''),prop:Object.prototype.hasOwnProperty.call(PROP,l.prop)?l.prop:''}};
 window.fig=(l,wave)=>fig(cleanLook(l),wave);
 })();
+/* 名片背景：底色、光芒、拱窗、太陽。新增顏色時，後台 apps-script.gs 的 BG 也要加同一個代號 */
+window.CARD_BG={rose:['粉紅','#eebdc0','#fbe6e2','#c77b8a','#f6d3a0'],peach:['蜜桃','#f8cbb0','#feeadd','#d77a5a','#ffe3b0'],sun:['鵝黃','#f6d98f','#fff1c4','#d98f4e','#ffe3a0'],mint:['薄荷','#bfe0cf','#e6f5ec','#4f9a86','#f7e3a8'],sky:['天藍','#b9dcec','#e3f3fa','#4c8fb5','#ffe3a0'],lav:['薰衣草','#d3c8ea','#efe9fa','#8470b5','#f7d9a0'],sand:['奶茶','#e6d8bf','#f7f0e1','#a9835a','#fbe6b8'],fog:['霧灰','#cfd6da','#eef1f3','#6a7f8c','#f3e2b5']};

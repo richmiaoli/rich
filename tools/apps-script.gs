@@ -10,6 +10,7 @@ const CITY = ['ml', 'tc', 'ch', 'nn', 'yl', 'cy', 'al', 'ph', 'tn', 'kh', 'pt', 
 const CITY_NAME = ['苗栗', '台中', '彰化', '南投', '雲林', '嘉義市', '嘉義縣', '澎湖', '台南', '高雄', '屏東', '台東', '花蓮', '宜蘭', '基隆', '馬祖', '金門', '台北', '新北', '桃園', '新竹縣', '新竹市'];
 // 網站已經使用或保留的網址名稱
 const KEEP = ['village', 'join', 'tools', 'home', 'index', 'admin', 'config', 'figure', 'partners', 'mika', 'olivia', 'paula', 'tom', 'judy', 'rich', 'imrich', 'login', 'api', 'www', 'help', 'about', 'search', 'taiwan', 'miaoli', 'taichung', 'changhua', 'nantou', 'yunlin', 'chiayi', 'tainan', 'kaohsiung', 'pingtung', 'taitung', 'hualien', 'yilan', 'keelung', 'taipei', 'newtaipei', 'taoyuan', 'hsinchu', 'penghu', 'kinmen', 'matsu'];
+const BG = ['rose', 'peach', 'sun', 'mint', 'sky', 'lav', 'sand', 'fog'];
 const WAIT = '待審核', LIVE = '已通過', EDIT = '修改待審', BACK = '退回', OFF = '已下架';
 
 function props_() { return PropertiesService.getScriptProperties(); }
@@ -61,7 +62,7 @@ function clean_(d) {
     ig: str_(d.ig, 60).replace(/^@/, '').replace(/[^\w.]/g, ''), fb: url_(d.fb), web: url_(d.web),
     ctype: pick_(d.ctype, ['line', 'email'], 'line'), contact: str_(d.contact, 80), cpub: d.cpub ? 1 : 0,
     gift: g.on ? { on: 1, what: str_(g.what, 80), qty: str_(g.qty, 20), until: /^\d{4}-\d\d-\d\d$/.test(g.until || '') ? g.until : '', how: str_(g.how, 60) } : { on: 0 },
-    by: str_(d.by, 20), agree: d.agree ? 1 : 0,
+    bg: pick_(d.bg, BG, 'sun'), by: str_(d.by, 20), agree: d.agree ? 1 : 0,
     look: { hair: pick_(l.hair, ['long', 'bob', 'short', 'part', 'bun', 'tail', 'curly', 'buzz'], 'short'), hc: hex_(l.hc, '#2b2320'), skin: hex_(l.skin, '#f8d3b0'), top: hex_(l.top, '#3f7fb5'), glasses: l.glasses ? 1 : 0, beard: l.beard ? 1 : 0, hat: hex_(l.hat, ''), prop: pick_(l.prop, ['', 'cup', 'book', 'camera', 'flower', 'racket', 'ball', 'orange', 'chess', 'jar'], '') }
   };
   if (!o.name) throw new Error('請填名字');
@@ -78,7 +79,7 @@ function clean_(d) {
 function public_(id, o, done, hasPhoto) {
   return {
     id: id, slug: o.slug, name: o.name, city: o.city, area: o.area, job: o.job, tags: o.tags, talent: o.talent, skills: o.skills, likes: o.likes, hopes: o.hopes, words: o.words,
-    ig: o.ig, fb: o.fb, web: o.web, contact: o.cpub ? { t: o.ctype, v: o.contact } : null, gift: o.gift, look: o.look, photo: hasPhoto ? 1 : 0, at: done
+    ig: o.ig, fb: o.fb, web: o.web, contact: o.cpub ? { t: o.ctype, v: o.contact } : null, gift: o.gift, look: o.look, bg: o.bg, photo: hasPhoto ? 1 : 0, at: done
   };
 }
 
