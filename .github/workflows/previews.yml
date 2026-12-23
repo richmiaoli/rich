@@ -6,7 +6,7 @@ on:
   push:
     branches: [main]
     paths: ['tools/build-previews.mjs', '.github/workflows/previews.yml']
-permissions: {contents: write, pages: write}
+permissions: {contents: write}
 concurrency: {group: previews}
 jobs:
   build:
@@ -32,5 +32,4 @@ jobs:
             rm -rf /tmp/pv/.git; (cd /tmp/pv && git init -q -b previews && echo '名片分享預覽圖，自動產生' > README.md && git add -A && git commit -qm '更新預覽圖' && git push -qf "$auth" previews)
             git add -A; git commit -qm '更新夥伴名片的分享預覽' || true
             git pull -q --rebase origin main && git push -q origin HEAD:main
-            gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" >/dev/null || true
           fi
