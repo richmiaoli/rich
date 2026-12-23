@@ -34,7 +34,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--deep)}:focu
 #cd{margin-top:16px;border-radius:18px;overflow:hidden;box-shadow:0 0 0 1px #d9d3c2,0 14px 28px -14px rgba(31,59,51,.45);zoom:.78;max-height:900px;overflow-y:auto}.pick.three3{display:grid;grid-template-columns:repeat(3,1fr)}.pick.three3 label{padding:0 6px}
 .w{position:relative}.w .f>span{padding-right:92px}.sw{position:absolute;right:0;top:-4px;display:flex;align-items:center;height:34px;padding:0 13px;border-radius:17px;background:#e4e1d6;color:#4b4a44;font-size:14px;font-weight:700;cursor:pointer}.two .sw{top:14px}.sw input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.sw:has(:checked){background:var(--deep);color:#fff}.sw:has(:focus-visible){outline:3px solid var(--red);outline-offset:2px}.w.no .f>input,.w.no .f>textarea,.w.no .three{opacity:.5}
 details{margin-top:18px;border-radius:16px;background:#f1eee2;padding:0 16px}summary{padding:14px 0;font-weight:700;cursor:pointer}details[open]{padding-bottom:18px}.note{margin-top:14px;padding:13px 16px;border-radius:14px;background:#ffefc4;font-size:15px}
-.agree{display:grid;grid-template-columns:28px 1fr;gap:12px;margin-top:26px;padding:16px;border-radius:16px;background:#ffefc4}.agree input{width:26px;height:26px;margin:1px 0 0;accent-color:var(--red)}
+.agree{display:grid;grid-template-columns:28px 1fr;gap:12px;margin-top:26px;padding:16px;border-radius:16px;background:#ffefc4}.agree a{color:inherit;font-weight:700}.agree input{width:26px;height:26px;margin:1px 0 0;accent-color:var(--red)}
 #send,.big{width:100%;height:58px;margin-top:20px;border:0;border-radius:29px;background:var(--red);color:#fff;font:inherit;font-size:19px;font-weight:700;box-shadow:0 5px 0 #7f1427;cursor:pointer;display:grid;place-items:center;text-decoration:none}#send:disabled{opacity:.6}
 #err{color:var(--red);font-weight:700;margin:16px 0 0}.trap{position:absolute;left:-9999px}
 .have{display:grid;margin-top:20px;background:#ffe39a}#wl button{display:block;width:100%;margin-top:10px;padding:13px 18px;border:0;border-radius:16px;background:#e6efdc;font:inherit;color:inherit;text-align:left;cursor:pointer}#wl b{font-size:20px;margin-right:10px}
@@ -97,7 +97,7 @@ details{margin-top:18px;border-radius:16px;background:#f1eee2;padding:0 16px}sum
 </fieldset>
 <label class="f" id="byl" style="margin-top:28px"><span>哪位夥伴邀你來的<i>只有管理者看得到</i></span><input name="by" maxlength="20"></label>
 <input class="trap" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
-<label class="agree"><input type="checkbox" name="agree"><span>我已滿 18 歲，資料和照片是我本人的。我同意把選「顯示」的內容公開在 imrich.tw，任何人都能搜尋到，也同意用 Email 收到通知。之後可以用修改連結自己改或下架。</span></label>
+<label class="agree"><input type="checkbox" name="agree"><span>我已滿 18 歲，資料和照片是我本人的。我同意把選「顯示」的內容公開在 imrich.tw，任何人都能搜尋到，也同意用 Email 收到通知。之後可以用修改連結自己改或下架。我已閱讀並同意<a href="/play/terms.html" target="_blank">使用條款與免責聲明</a>。</span></label>
 <p id="err" role="alert" hidden></p>
 <button id="send" type="submit">送出審核</button>
 </form>
