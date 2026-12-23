@@ -119,7 +119,8 @@ const OPEN={ml:'village/'};
 const N=S.length,G=3.1,NEAR=4.1,LEN=N*G,$=q=>document.querySelector(q),mod=(a,b)=>(a%b+b)%b;
 const cv=$('#road'),cx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 S.forEach(o=>{const m=new Image;m.onload=()=>{const c=document.createElement('canvas');c.width=c.height=720;c.getContext('2d').drawImage(m,0,0,720,720);o.im=c;dirty=1};m.src='data:image/svg+xml,'+encodeURIComponent(o.svg)});
-let W=0,H=0,D=1,dirty=1,pos=still?0:-4,tw=null,here=-1,speed=0,look=0,zoom=0,leaving=0,t0=performance.now(),hits=[];
+const from=S.findIndex(o=>'#'+o.k===location.hash);
+let W=0,H=0,D=1,dirty=1,pos=from>=0?from:still?0:-4,tw=null,here=-1,speed=0,look=0,zoom=0,leaving=0,t0=performance.now(),hits=[];
 function size(){W=innerWidth;H=$('#ride').clientHeight;D=Math.min(devicePixelRatio||1,2);cv.width=W*D;cv.height=H*D;dirty=1}
 addEventListener('resize',size);size();
 const bend=s=>1*Math.sin(s/LEN*6.2832*4)+.5*Math.sin(s/LEN*6.2832*7+1),side=i=>i%2?1:-1,rnd=n=>{const x=Math.sin(n*127.1)*43758.5;return x-Math.floor(x)};
@@ -193,7 +194,7 @@ $('#open').onclick=()=>$('#pick').showModal();$('#shut').onclick=()=>$('#pick').
 $('#pick').onclick=e=>{if(e.target===$('#pick'))return $('#pick').close();const b=e.target.closest('[data-i]');if(b){$('#pick').close();rideTo(+b.dataset.i)}};
 addEventListener('pageshow',e=>{if(e.persisted){leaving=0;zoom=0;$('#fade').classList.remove('on')}});
 if(document.fonts)document.fonts.ready.then(()=>dirty=1);
-if(!still)ride(0,4200);
+if(!still&&from<0)ride(0,4200);
 requestAnimationFrame(loop);
 </script>
 </body>
