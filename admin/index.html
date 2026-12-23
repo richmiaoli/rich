@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Rich夥伴審核</title><style>
+*{box-sizing:border-box}body{margin:0;background:#eef5ea;color:#1f3b33;font:17px/1.6 'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif}
+header{position:sticky;top:0;z-index:2;background:#1f5c48;color:#fff;padding:12px 16px}h1{font-size:22px;margin:0 0 8px}
+nav{display:flex;gap:8px}nav button{flex:1;height:44px;border:0;border-radius:12px;background:#17483a;color:#fff;font:inherit;font-size:16px}nav button.on{background:#fff;color:#1f5c48;font-weight:700}
+main{max-width:640px;margin:auto;padding:14px}article{background:#fff;border-radius:18px;padding:16px;margin-bottom:14px}
+.top{display:flex;gap:14px;align-items:center}.top img{width:84px;height:112px;object-fit:cover;border-radius:12px}h2{margin:0;font-size:23px;line-height:1.3}
+dl{margin:12px 0;display:grid;grid-template-columns:92px minmax(0,1fr);gap:6px 10px}dt{color:#4b635b;font-size:15px}dd{margin:0;overflow-wrap:anywhere}
+.b{display:flex;gap:10px}.b button{height:52px;border:0;border-radius:14px;font:inherit;font-weight:700;padding:0 20px;background:#e4ebe0;color:#1f3b33}.b .ok{flex:1;background:#b3203a;color:#fff}button:disabled{opacity:.5}
+.st{display:inline-block;background:#ffe39a;border-radius:9px;padding:0 9px;font-size:14px}.no{text-align:center;padding:40px 0}
+</style></head><body><header><h1>Rich夥伴審核</h1><nav><button data-t="w" class="on">待審核</button><button data-t="l">已上線</button><button data-t="x">其他</button></nav></header><main><p class="no">載入中</p></main><script src="../config.js"></script><script>
+var KEY=location.hash.slice(1),D=[],tab='w',main=document.querySelector('main');
+function el(t,x,c){var e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e}
+function kind(r){return r.st==='待審核'||r.st==='修改待審'?'w':r.st==='已通過'?'l':'x'}
+if(!KEY){try{KEY=localStorage.getItem('rich-admin')||''}catch(e){}}
+function api(b){b.key=KEY;return fetch(RICH_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.msg);return j})}
+function msg(e){return e.message==='Failed to fetch'?'網路不穩，請重新整理。':e.message}
+function load(){if(!KEY||!window.RICH_API){main.textContent='請從審核通知信裡的連結打開這一頁。';return}return api({a:'alist'}).then(function(j){try{localStorage.setItem('rich-admin',KEY)}catch(e){}D=j.list;draw()}).catch(function(e){main.textContent=msg(e)})}
+function act(r,a,b){if(a!=='ok'&&!confirm((a==='off'?'下架':'退回')+'「'+r.d.name+'」？'))return;b.disabled=true;b.textContent='處理中';api({a:'aset',id:r.id,act:a,sent:r.sent}).then(load).catch(function(e){alert(msg(e));load()})}
+function draw(){main.textContent='';document.querySelectorAll('nav button').forEach(function(b){var n=D.filter(function(r){return kind(r)===b.dataset.t}).length;b.className=b.dataset.t===tab?'on':'';b.textContent={w:'待審核',l:'已上線',x:'其他'}[b.dataset.t]+' '+n});
+var L=D.filter(function(r){return kind(r)===tab});if(!L.length)main.append(el('p',tab==='w'?'目前沒有待審的夥伴。':'這裡還沒有資料。','no'));
+L.forEach(function(r){var d=r.d,a=el('article'),t=el('div',null,'top'),x=el('div');if(r.photo){var i=el('img');i.src=r.photo;i.alt='';t.append(i)}x.append(el('h2',d.name),el('span',r.st,'st'));t.append(x);a.append(t);var dl=el('dl');
+[['地區',r.city+' '+(d.area||'')],['網址','imrich.tw/'+d.slug],['職業',d.job],['標籤',(d.tags||[]).join('、')],['天賦',d.talent],['專長',d.skills],['興趣',d.likes],['想收穫',d.hopes],['想說的話',d.words],['IG',d.ig],['Facebook',d.fb],['網站',d.web],['聯絡方式',(d.ctype==='line'?'LINE ':'')+d.contact+(d.cpub?'（公開）':'（不公開，只有你看得到）')],['禮物',d.gift&&d.gift.on?[d.gift.what,d.gift.qty&&'名額 '+d.gift.qty,d.gift.until&&'到 '+d.gift.until,d.gift.how].filter(Boolean).join('｜'):'不提供'],['推薦人',d.by],['送出時間',r.sent.slice(0,16)]].forEach(function(p){if(p[1]&&p[1].trim())dl.append(el('dt',p[0]),el('dd',p[1]))});a.append(dl);
+var b=el('div',null,'b');function add(n,k,c){var z=el('button',n,c);z.onclick=function(){act(r,k,z)};b.append(z)}
+if(tab==='w'){add('通過，立刻上線','ok','ok');add('退回','back')}else if(tab==='l')add('下架','off');else add('通過，立刻上線','ok','ok');a.append(b);main.append(a)})}
+document.querySelector('nav').onclick=function(e){if(e.target.dataset.t){tab=e.target.dataset.t;draw()}};load();
+</script></body></html>
