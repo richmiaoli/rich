@@ -54,6 +54,9 @@ dialog::backdrop{background:rgba(20,50,48,.5)}
 .spot.go{background:#ffe39a}
 .spot em{position:absolute;right:-3px;top:-6px;padding:2px 9px;border-radius:11px;background:var(--red);color:#fff;font-style:normal;font-size:13px;font-weight:700}
 #seek{position:absolute;z-index:3;left:18px;right:18px;max-width:440px;top:calc(92px + env(safe-area-inset-top));height:48px;padding:0 16px;border-radius:24px;background:#fff;display:flex;align-items:center;gap:10px;font-size:16px;color:#4b635b;box-shadow:0 4px 0 rgba(31,59,51,.2);text-align:left}
+#join{position:absolute;z-index:3;right:18px;top:calc(92px + env(safe-area-inset-top));height:48px;line-height:48px;padding:0 17px;border-radius:24px;background:var(--red);color:#fff;font-weight:700;text-decoration:none;box-shadow:0 4px 0 #7f1427}#join[hidden]{display:none}.can #seek{right:132px}
+@media(min-width:620px){#join{right:auto;left:474px}.can #seek{right:18px}}
+@media(max-height:620px){#join{top:calc(66px + env(safe-area-inset-top));height:44px;line-height:44px}}
 #find{height:92dvh;max-height:92dvh}
 .ask{padding:0 18px}.ask label{display:block;font-size:15px;margin-bottom:6px}
 #q{width:100%;height:52px;padding:0 16px;border:2px solid var(--deep);border-radius:16px;background:#fff;font:inherit;font-size:18px;color:inherit}
@@ -73,7 +76,8 @@ dialog::backdrop{background:rgba(20,50,48,.5)}
 <div id="ride">
   <canvas id="road" role="img" aria-label="騎車的第一人稱視角，前方道路兩旁是台灣各縣市的景點"></canvas>
   <header><div><h1>Rich台灣夥伴村</h1><p>騎到想去的地區，認識那裡的夥伴</p></div><button id="open" type="button">選地區</button></header>
-  <button id="seek" type="button"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500" fill="none" stroke="#b3203a" stroke-width="2.600"/><path d="M15.500 15.500L21 21" stroke="#b3203a" stroke-width="2.600" stroke-linecap="round"/></svg>搜尋夥伴：地區、職業、標籤</button>
+  <button id="seek" type="button"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500" fill="none" stroke="#b3203a" stroke-width="2.600"/><path d="M15.500 15.500L21 21" stroke="#b3203a" stroke-width="2.600" stroke-linecap="round"/></svg><span id="sk">搜尋夥伴：地區、職業、標籤</span></button>
+  <a id="join" href="join/" hidden>我要加入</a>
   <div id="bike">
     <svg viewBox="0 0 620 276" aria-hidden="true">
       <g fill="none" stroke="#2b4348" stroke-width="7" stroke-linecap="round"><path d="M190 178C160 150 142 120 132 84"/><path d="M430 178C460 150 478 120 488 84"/></g>
@@ -92,6 +96,7 @@ dialog::backdrop{background:rgba(20,50,48,.5)}
 <dialog id="pick" aria-labelledby="pt"><div class="bar"><h2 id="pt">想去哪個地區？</h2><button type="button" id="shut">關閉</button></div><div id="list"></div></dialog>
 <dialog id="find" aria-labelledby="ft"><div class="bar"><h2 id="ft">搜尋夥伴</h2><button type="button" id="fshut">關閉</button></div>
 <div class="ask"><label for="q">輸入地區、職業、標籤或名字</label><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="例如：頭份、設計、羽球"><div id="hot"></div></div><p id="cnt" role="status"></p><div id="rows"></div></dialog>
+<script src="config.js"></script>
 <script>
 /* ---------- 景點插畫（240x240，地面 y=236） ---------- */
 const R=(x,y,w,h,f,q=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}"/>`,
@@ -131,6 +136,7 @@ mz:()=>P('M2 226C26 130 98 62 170 74C214 84 234 160 238 226Z','#5b9a74')+[[132,9
 const S=[['ml','苗栗','龍騰斷橋','中部',0],['tc','台中','高美濕地','中部',1],['ch','彰化','八卦山大佛','中部',0],['nn','南投','日月潭','中部',0],['yl','雲林','西螺大橋','中部',0],['cy','嘉義市','射日塔','南部',0],['al','嘉義縣','阿里山小火車','南部',0],['ph','澎湖','雙心石滬','離島',1],['tn','台南','赤崁樓','南部',0],['kh','高雄','龍虎塔','南部',0],['pt','屏東','鵝鑾鼻燈塔','南部',1],['tt','台東','鹿野熱氣球','東部',0],['hl','花蓮','清水斷崖','東部',1],['yi','宜蘭','龜山島','東部',1],['kl','基隆','正濱漁港','北部',1],['mz','馬祖','芹壁聚落','離島',1],['km','金門','風獅爺','離島',0],['tp','台北','台北 101','北部',0],['nt','新北','九份老街','北部',0],['ty','桃園','大溪老街','北部',0],['hh','新竹縣','內灣吊橋','北部',0],['hc','新竹市','東門城','北部',0]].map(([k,n,p,g,s],i)=>({k,n,p,g,s,i,svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="720" height="720">${ART[k]()}</svg>`}));
 /* 開村時在這裡加一行：代號:'資料夾/' */
 const OPEN={ml:'village/'};
+const cnt={};
 const N=S.length,G=3.1,NEAR=4.1,LEN=N*G,$=q=>document.querySelector(q),mod=(a,b)=>(a%b+b)%b;
 const cv=$('#road'),cx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 S.forEach(o=>{const m=new Image;m.onload=()=>{const c=document.createElement('canvas');c.width=c.height=720;c.getContext('2d').drawImage(m,0,0,720,720);o.im=c;dirty=1};m.src='data:image/svg+xml,'+encodeURIComponent(o.svg)});
@@ -183,7 +189,7 @@ function draw(now){
   $('#bike').style.transform=`translateY(${still?0:(Math.sin(now/45)*1.3*Math.min(1,speed)).toFixed(2)}px) rotate(${lean.toFixed(2)}deg)`;
 }
 const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
-function panel(i,moving){const o=S[mod(i,N)],u=OPEN[o.k];$('#gps').innerHTML=`<span class="n">${o.n}</span><small>${o.p}</small>`+(u?`<button class="btn" type="button">進入${o.n}夥伴村</button>`:`<p class="soon">夥伴村籌備中</p>`);const b=$('#gps .btn');if(b)b.onclick=()=>enter(mod(i,N))}
+function panel(i,moving){const o=S[mod(i,N)],u=OPEN[o.k];$('#gps').innerHTML=`<span class="n">${o.n}</span><small>${o.p}</small>`+(u?`<button class="btn" type="button">進入${o.n}夥伴村</button>`:cnt[o.k]?`<button class="btn" type="button">看 ${cnt[o.k]} 位夥伴</button>`:`<p class="soon">夥伴村籌備中</p>`);const b=$('#gps .btn');if(b)b.onclick=()=>u?enter(mod(i,N)):openFind(o.n)}
 function ride(to,ms){if(leaving)return;const d=Math.abs(to-pos);if(d<.001)return;if(still){pos=to;dirty=1;return}tw={a:pos,b:to,s:performance.now(),d:ms||Math.min(4200,1100+d*330)}}
 function rideTo(i){const c=tw?tw.b:pos;let d=mod(i-Math.round(c),N);if(d>N/2)d-=N;ride(Math.round(c)+d)}
 const step=d=>ride(Math.round(tw?tw.b:pos)+d);
@@ -200,7 +206,7 @@ let dn=null;cv.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY]});
 cv.addEventListener('pointerup',e=>{if(!dn)return;const x=e.clientX,y=e.clientY,dx=x-dn[0],dy=y-dn[1];dn=null;
   if(Math.max(Math.abs(dx),Math.abs(dy))>34){step((Math.abs(dy)>Math.abs(dx)?dy:-dx)>0?1:-1);return}
   const h=hits.slice().reverse().find(h=>Math.abs(x-h.x)<Math.max(26,h.w*.46)&&y<h.y+18&&y>h.y-h.w*1.08);if(!h)return;
-  if(h.i===Math.round(pos)&&!tw)enter(mod(h.i,N));else ride(h.i)});
+  if(h.i===Math.round(pos)&&!tw){const o=S[mod(h.i,N)];if(OPEN[o.k])enter(o.i);else if(cnt[o.k])openFind(o.n)}else ride(h.i)});
 let wl=0;addEventListener('wheel',e=>{if($('dialog[open]')||e.timeStamp-wl<650||Math.abs(e.deltaY)<8)return;wl=e.timeStamp;step(e.deltaY>0?1:-1)},{passive:true});
 $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
 addEventListener('keydown',e=>{if($('dialog[open]'))return;if(e.key==='ArrowRight'||e.key==='ArrowUp')step(1);if(e.key==='ArrowLeft'||e.key==='ArrowDown')step(-1)});
@@ -213,13 +219,20 @@ hi=(s,ws)=>{const n=norm(s);let o='',i=0;while(i<s.length){const w=ws.find(w=>n.
 const cty=c=>S.find(o=>o.k===c)||{n:'',g:''},MAX=40;
 function search(){const v=$('#q').value.trim(),ws=norm(v).split(/[\s,，、]+/).filter(Boolean);document.querySelectorAll('#hot button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===v));
   if(!PP)return;
-  const res=PP.map(p=>{const top=norm([p.n,p.j,p.a,p.p,cty(p.c).n,cty(p.c).g,...p.t].join(' ')),all=top+' '+norm([p.g,p.s,p.l].join(' '));return ws.every(w=>all.includes(w))?{p,k:ws.filter(w=>top.includes(w)).length}:null}).filter(Boolean).sort((a,b)=>b.k-a.k);
+  const res=PP.map(p=>{const top=norm([p.n,p.j,p.a,p.p,cty(p.c).n,cty(p.c).g,...p.t,p.f?'有禮物':''].join(' ')),all=top+' '+norm([p.g,p.s,p.l,p.f||''].join(' '));return ws.every(w=>all.includes(w))?{p,k:ws.filter(w=>top.includes(w)).length}:null}).filter(Boolean).sort((a,b)=>b.k-a.k);
   $('#cnt').textContent=ws.length?`找到 ${res.length} 位夥伴`:`目前有 ${PP.length} 位夥伴`;
   if(!res.length){const o=S.find(o=>ws.some(w=>o.n.startsWith(w)||w.startsWith(o.n)));$('#rows').innerHTML=`<div class="none"><p>${o&&!OPEN[o.k]?esc(o.n)+'的夥伴村還在籌備中。':'沒有找到，換個短一點的關鍵字試試。'}</p>${o?`<button type="button" data-go="${o.i}">騎去${esc(o.n)}看看</button>`:''}</div>`;return}
-  $('#rows').innerHTML=res.slice(0,MAX).map(({p})=>{const ex=ws.length?[['天賦',p.g],['專長',p.s],['興趣',p.l]].filter(([,x])=>x&&ws.some(w=>norm(x).includes(w))):[],c=cty(p.c).n;
+  $('#rows').innerHTML=res.slice(0,MAX).map(({p})=>{const ex=(ws.length||p.f)?[['天賦',p.g],['專長',p.s],['興趣',p.l]].concat(p.f?[['禮物',p.f]]:[]).filter(([a,x])=>a==='禮物'||x&&ws.some(w=>norm(x).includes(w))):[],c=cty(p.c).n;
     return`<a class="row" href="${esc(p.u)}"><i style="background:${esc(p.k)}" aria-hidden="true">${esc([...p.n][0])}</i><div><span class="n">${hi(p.n,ws)}</span><span class="at">${hi(p.a.startsWith(c)?p.a:c+' '+p.a,ws)}</span><span class="j">${hi(p.j,ws)}</span><small>${p.t.map(x=>'#'+hi(x,ws)).join('　')}</small>${ex.map(([a,x])=>`<small>${a}：${hi(x,ws)}</small>`).join('')}</div></a>`}).join('')+(res.length>MAX?`<p class="none">還有 ${res.length-MAX} 位，多打一個關鍵字會更準。</p>`:'')}
-async function openFind(){$('#find').showModal();if(!PP){$('#cnt').textContent='名單載入中';try{const r=await fetch('partners.json',{cache:'no-cache'});if(!r.ok)throw 0;PP=await r.json()}catch{$('#cnt').textContent='名單載入失敗，請關閉後再試一次。';return}}search()}
-$('#hot').innerHTML=['頭份','工程師','設計','公益','羽球','旅遊'].map(x=>`<button type="button" aria-pressed="false">${x}</button>`).join('');
+/* 審核通過的夥伴：從 Google 後台即時讀取，先用手機上次存的，再換成最新的 */
+let LV=[],BASE=null;const td=()=>{const d=new Date;return[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')},
+conv=p=>({c:p.city,n:p.name,j:p.job,a:p.area||'',p:'',t:p.tags||[],g:p.talent||'',s:p.skills||'',l:p.likes||'',k:/^#[0-9a-f]{6}$/i.test(p.look&&p.look.top||'')?p.look.top:'#5aa58c',u:'p/#'+encodeURIComponent(p.id),f:p.gift&&p.gift.on&&!(p.gift.until&&p.gift.until<td())?p.gift.what:''});
+function mix(){if(!BASE)return;const has=new Set(LV.map(p=>p.c+p.n));PP=BASE.filter(p=>!has.has(p.c+p.n)).concat(LV);if($('#find').open)search()}
+function useLive(a){LV=a.map(conv);for(const k in cnt)delete cnt[k];LV.forEach(p=>cnt[p.c]=(cnt[p.c]||0)+1);mix();if(here>=0)panel(here)}
+if(window.RICH_API){$('#join').hidden=false;$('#ride').classList.add('can');if(innerWidth<620)$('#sk').textContent='搜尋夥伴';try{const o=JSON.parse(localStorage.getItem('rich-live')||'null');if(Array.isArray(o))useLive(o)}catch{}
+  fetch(RICH_API+'?a=list').then(r=>r.json()).then(j=>{if(!j.ok)return;useLive(j.list);try{localStorage.setItem('rich-live',JSON.stringify(j.list))}catch{}}).catch(()=>{})}
+async function openFind(word){if(typeof word==='string')$('#q').value=word;$('#find').showModal();if(!BASE){$('#cnt').textContent='名單載入中';try{const r=await fetch('partners.json',{cache:'no-cache'});if(!r.ok)throw 0;BASE=await r.json();mix()}catch{$('#cnt').textContent='名單載入失敗，請關閉後再試一次。';return}}search()}
+$('#hot').innerHTML=['頭份','工程師','設計','公益','羽球',window.RICH_API?'有禮物':'旅遊'].map(x=>`<button type="button" aria-pressed="false">${x}</button>`).join('');
 $('#hot').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#q').value=$('#q').value.trim()===b.textContent?'':b.textContent;search()};
 $('#q').oninput=search;$('#q').onkeydown=e=>{if(e.key==='Enter')$('#q').blur()};$('#seek').onclick=openFind;$('#fshut').onclick=()=>$('#find').close();
 $('#find').onclick=e=>{if(e.target===$('#find'))return $('#find').close();const b=e.target.closest('[data-go]');if(b){$('#find').close();rideTo(+b.dataset.go)}};
