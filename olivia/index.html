@@ -102,5 +102,6 @@ const b=document.getElementById('share');
 if(window.top===window){b.hidden=false;b.onclick=async()=>{const url=location.href.split('#')[0];try{if(navigator.share)await navigator.share({title:document.title,url});else{await navigator.clipboard.writeText(url);b.textContent='已複製連結'}}catch{}}}
 }
 </script>
+<script src="/config.js"></script><script src="/figure.js"></script><script src="/card.js" data-base="olivia"></script>
 </body>
 </html>

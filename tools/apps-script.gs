@@ -1,17 +1,20 @@
-/**
-* Rich夥伴村：填寫、審核、公開名單
-* 貼到 script.google.com 的新專案，部署成網頁應用程式（執行身分：我；存取權：任何人）。
-* 第一次開啟網址時，會自動建立試算表，並把審核頁連結寄到你的信箱。
-*/
+// Rich夥伴村：填寫、審核、公開名單
+// 貼到 script.google.com，部署成網頁應用程式（執行身分：我；存取權：任何人）
+// 第一次開啟網址時，會自動建立試算表，並把審核頁連結寄到你的信箱
 const SITE = 'https://imrich.tw/';
-const HEAD = ['編號', '狀態', '名字', '縣市', '職業', '私人聯絡方式', '禮物', '送出時間', '審核時間', '填寫資料', '公開資料', '新照片', '公開照片', '修改密碼', '網址名稱'];
-const C = { id: 0, st: 1, name: 2, city: 3, job: 4, contact: 5, gift: 6, sent: 7, done: 8, data: 9, pub: 10, photo: 11, pubPhoto: 12, token: 13, slug: 14 };
+const HEAD = ['編號', '狀態', '名字', '縣市', '職業', '私人聯絡方式', '禮物', '送出時間', '審核時間', '填寫資料', '公開資料', '新照片', '公開照片', '修改密碼', '網址名稱', '要改哪一筆', '原名片'];
+const C = { id: 0, st: 1, name: 2, city: 3, job: 4, contact: 5, gift: 6, sent: 7, done: 8, data: 9, pub: 10, photo: 11, pubPhoto: 12, token: 13, slug: 14, to: 15, base: 16 };
 const CITY = ['ml', 'tc', 'ch', 'nn', 'yl', 'cy', 'al', 'ph', 'tn', 'kh', 'pt', 'tt', 'hl', 'yi', 'kl', 'mz', 'km', 'tp', 'nt', 'ty', 'hh', 'hc'];
 const CITY_NAME = ['苗栗', '台中', '彰化', '南投', '雲林', '嘉義市', '嘉義縣', '澎湖', '台南', '高雄', '屏東', '台東', '花蓮', '宜蘭', '基隆', '馬祖', '金門', '台北', '新北', '桃園', '新竹縣', '新竹市'];
 // 網站已經使用或保留的網址名稱
-const KEEP = ['village', 'join', 'tools', 'home', 'index', 'admin', 'config', 'figure', 'partners', 'mika', 'olivia', 'paula', 'tom', 'judy', 'rich', 'imrich', 'login', 'api', 'www', 'help', 'about', 'search', 'taiwan', 'miaoli', 'taichung', 'changhua', 'nantou', 'yunlin', 'chiayi', 'tainan', 'kaohsiung', 'pingtung', 'taitung', 'hualien', 'yilan', 'keelung', 'taipei', 'newtaipei', 'taoyuan', 'hsinchu', 'penghu', 'kinmen', 'matsu'];
+const KEEP = ['village', 'join', 'tools', 'home', 'index', 'admin', 'edit', 'card', 'config', 'figure', 'partners', 'mika', 'olivia', 'paula', 'tom', 'judy', 'rich', 'imrich', 'login', 'api', 'www', 'help', 'about', 'search', 'taiwan', 'miaoli', 'taichung', 'changhua', 'nantou', 'yunlin', 'chiayi', 'tainan', 'kaohsiung', 'pingtung', 'taitung', 'hualien', 'yilan', 'keelung', 'taipei', 'newtaipei', 'taoyuan', 'hsinchu', 'penghu', 'kinmen', 'matsu'];
+// 最早直接做好的名片，資料在網站上，不在試算表
+const ORIG = ['mika', 'olivia', 'paula', 'tom', '01', '02', '03', '04', '05', '06'];
+const STYLE = ['club', 'simple', 'tarot'];
+// 夥伴可以選擇不顯示的欄位
+const HIDE = ['photo', 'area', 'job', 'tags', 'talent', 'skills', 'likes', 'hopes', 'words', 'ig', 'fb', 'web', 'email', 'line'];
 const BG = ['rose', 'peach', 'sun', 'mint', 'sky', 'lav', 'sand', 'fog'];
-const WAIT = '待審核', LIVE = '已通過', EDIT = '修改待審', BACK = '退回', OFF = '已下架';
+const WAIT = '待審核', LIVE = '已通過', EDIT = '修改待審', BACK = '退回', OFF = '已下架', DONE = '已併入';
 function props_() { return PropertiesService.getScriptProperties(); }
 function sheet_() {
 const p = props_();
@@ -27,6 +30,7 @@ p.setProperties({ SHEET: id, KEY: (Utilities.getUuid() + Utilities.getUuid()).re
 return SpreadsheetApp.openById(id).getSheets()[0];
 }
 function adminUrl_() { return SITE + 'admin/#' + props_().getProperty('KEY'); }
+// 只會寄給管理者自己。這個程式不會寄任何信給夥伴
 function mail_(subject, text) { try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), subject, text); } catch (e) { console.warn(e); } }
 function locked_(fn) { const l = LockService.getScriptLock(); l.waitLock(20000); try { return fn(); } finally { l.releaseLock(); } }
 function now_() { return Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd HH:mm:ss'); }
@@ -38,10 +42,11 @@ function put_(s, n, v) { s.getRange(n, 1, 1, HEAD.length).setValues([v.map(safe_
 function safe_(v) { v = String(v == null ? '' : v); return /^[=+\-@']/.test(v) ? "'" + v : v; }
 function pubSlug_(r) { return isPublic_(r) ? JSON.parse(r[C.pub]).slug : ''; }
 // 回傳空字串代表可以用，否則是原因
-function slugBad_(s, slug, id) {
+function slugBad_(s, slug, ids, base) {
+if (base && slug === base) return '';
 if (!/^[a-z][a-z0-9-]{2,19}$/.test(slug)) return '網址名稱要 3 到 20 個字，英文開頭，只能用英文、數字和 -';
 if (KEEP.indexOf(slug) >= 0) return '這個網址名稱已經有人用了，換一個試試';
-const used = rows_(s).some(r => r[C.id] !== id && (pubSlug_(r) === slug || (r[C.slug] === slug && [WAIT, EDIT, LIVE].indexOf(r[C.st]) >= 0)));
+const used = rows_(s).some(r => ids.indexOf(r[C.id]) < 0 && !(r[C.to] && ids.indexOf(r[C.to]) >= 0) && !(base && r[C.base] === base) && (pubSlug_(r) === slug || (r[C.slug] === slug && [WAIT, EDIT, LIVE].indexOf(r[C.st]) >= 0)));
 return used ? '這個網址名稱已經有人用了，換一個試試' : '';
 }
 function isPublic_(r) { return !!r[C.pub] && [LIVE, EDIT, BACK].indexOf(r[C.st]) >= 0; }
@@ -55,38 +60,42 @@ const o = {
 name: str_(d.name, 20), slug: str_(d.slug, 20).toLowerCase(), city: pick_(d.city, CITY, ''), area: str_(d.area, 12), job: str_(d.job, 30),
 tags: (Array.isArray(d.tags) ? d.tags : []).map(t => str_(t, 18).replace(/^#+/, '')).filter(String).slice(0, 3),
 talent: str_(d.talent, 12), skills: str_(d.skills, 120), likes: str_(d.likes, 120), hopes: str_(d.hopes, 160), words: str_(d.words, 120),
-ig: str_(d.ig, 60).replace(/^@/, '').replace(/[^\w.]/g, ''), fb: url_(d.fb), web: url_(d.web),
-ctype: pick_(d.ctype, ['line', 'email'], 'line'), contact: str_(d.contact, 80), cpub: d.cpub ? 1 : 0,
+ig: str_(d.ig, 80).replace(/[^\w.]+/g, ' ').trim().split(' ').slice(0, 2).join(' '), fb: url_(d.fb), web: url_(d.web),
+email: str_(d.email, 80), line: str_(d.line, 40).replace(/^@(?=.)/, '@'), base: pick_(d.base, ORIG, ''),
 gift: g.on ? { on: 1, what: str_(g.what, 80), qty: str_(g.qty, 20), until: /^\d{4}-\d\d-\d\d$/.test(g.until || '') ? g.until : '', how: str_(g.how, 60) } : { on: 0 },
-bg: pick_(d.bg, BG, 'sun'), by: str_(d.by, 20), agree: d.agree ? 1 : 0,
+bg: pick_(d.bg, BG, 'sun'), style: pick_(d.style, STYLE, 'tarot'), hide: HIDE.filter(k => (Array.isArray(d.hide) ? d.hide : []).indexOf(k) >= 0), by: str_(d.by, 20), agree: d.agree ? 1 : 0,
 look: { hair: pick_(l.hair, ['long', 'bob', 'short', 'part', 'bun', 'tail', 'curly', 'buzz'], 'short'), hc: hex_(l.hc, '#2b2320'), skin: hex_(l.skin, '#f8d3b0'), top: hex_(l.top, '#3f7fb5'), glasses: l.glasses ? 1 : 0, beard: l.beard ? 1 : 0, hat: hex_(l.hat, ''), prop: pick_(l.prop, ['', 'cup', 'book', 'camera', 'flower', 'racket', 'ball', 'orange', 'chess', 'jar'], '') }
 };
 if (!o.name) throw new Error('請填名字');
 if (!o.city) throw new Error('請選縣市');
 if (!o.job) throw new Error('請填職業');
-if (!o.contact) throw new Error('請填聯絡方式');
-if (o.ctype === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.contact)) throw new Error('Email 格式不對');
-if (o.ctype === 'line' && !/^[a-z0-9._@-]{2,40}$/i.test(o.contact)) throw new Error('LINE ID 只會有英文、數字和 . _ -');
+if (!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(o.email)) throw new Error('請填正確的 Email');
+if (o.line && !/^[a-z0-9._@-]{2,40}$/i.test(o.line)) throw new Error('LINE ID 只會有英文、數字和 . _ -');
 if (o.gift.on && !o.gift.what) throw new Error('請填要送什麼禮物');
 if (!o.agree) throw new Error('需要勾選同意公開');
 return o;
 }
 // 只有這裡列出的欄位會公開；沒勾公開的聯絡方式和推薦人不會出現
 function public_(id, o, done, hasPhoto) {
+const h = o.hide || [], see = k => h.indexOf(k) < 0 ? o[k] || '' : '';
 return {
-id: id, slug: o.slug, name: o.name, city: o.city, area: o.area, job: o.job, tags: o.tags, talent: o.talent, skills: o.skills, likes: o.likes, hopes: o.hopes, words: o.words,
-ig: o.ig, fb: o.fb, web: o.web, contact: o.cpub ? { t: o.ctype, v: o.contact } : null, gift: o.gift, look: o.look, bg: o.bg, photo: hasPhoto ? 1 : 0, at: done
+id: id, slug: o.slug, base: o.base || '', name: o.name, city: o.city, area: see('area'), job: see('job'), tags: see('tags') || [], talent: see('talent'), skills: see('skills'), likes: see('likes'), hopes: see('hopes'), words: see('words'),
+ig: see('ig'), fb: see('fb'), web: see('web'), email: see('email'), line: see('line'), hide: h, style: o.style || 'tarot', gift: o.gift, look: o.look, bg: o.bg, photo: hasPhoto ? 1 : 0, at: done
 };
+}
+function savePub_(t, data, photo, done) {
+const o = JSON.parse(data), ph = (o.hide || []).indexOf('photo') < 0 ? photo : '';
+t[C.pub] = JSON.stringify(public_(t[C.id], o, done, !!ph)); t[C.pubPhoto] = ph;
 }
 function doGet(e) {
 const q = (e && e.parameter) || {}, first = !props_().getProperty('SHEET');
 const s = first ? locked_(sheet_) : sheet_();
 if (first) mail_('Rich夥伴村審核頁（請收藏）', '這是你的審核頁，請加入書籤，不要傳給別人：\n' + adminUrl_() + '\n\n資料存在這份試算表：\n' + s.getParent().getUrl());
 if (q.a === 'one') {
-const k = String(q.id || '').toLowerCase(), v = rows_(s).find(r => isPublic_(r) && (r[C.id] === k || pubSlug_(r) === k));
+const k = String(q.id || '').toLowerCase(), v = rows_(s).find(r => isPublic_(r) && (r[C.id] === k || pubSlug_(r) === k || r[C.base] === k));
 return json_(v ? { ok: 1, p: JSON.parse(v[C.pub]), photo: v[C.pubPhoto] } : { ok: 0 });
 }
-if (q.a === 'slug') return json_({ ok: 1, bad: slugBad_(s, String(q.s || '').toLowerCase(), String(q.id || '')) });
+if (q.a === 'slug') return json_({ ok: 1, bad: slugBad_(s, String(q.s || '').toLowerCase(), [String(q.id || '')], pick_(q.base, ORIG, '')) });
 const list = rows_(s).filter(isPublic_).map(r => JSON.parse(r[C.pub])).filter(p => !q.c || p.city === q.c);
 return json_({ ok: 1, list: list });
 }
@@ -104,34 +113,49 @@ return json_(submit_(b));
 function own_(s, b) {
 const r = find_(s, String(b.id || ''));
 if (!r || !b.token || r.v[C.token] !== b.token) throw new Error('修改連結不正確');
-return r;
+return r.v[C.st] === DONE ? find_(s, r.v[C.to]) || r : r;
 }
 function mine_(b) { const r = own_(sheet_(), b); return { ok: 1, st: r.v[C.st], live: pubSlug_(r.v), d: JSON.parse(r.v[C.data]), photo: r.v[C.photo] }; }
 function off_(b) { return locked_(() => { const s = sheet_(), r = own_(s, b), v = r.v; v[C.st] = OFF; v[C.pub] = ''; v[C.pubPhoto] = ''; v[C.done] = now_(); put_(s, r.n, v); return { ok: 1 }; }); }
+function live_(s, base, id) { const r = rows_(s).find(r => r[C.base] === base && r[C.id] !== id && isPublic_(r)); return r ? find_(s, r[C.id]) : null; }
 function submit_(b) {
-const o = clean_(b.d || {}), photo = String(b.photo || '');
+const o = clean_(b.d || {}); let photo = String(b.photo || '');
 if (photo && (photo.length > 45000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(photo))) throw new Error('照片格式不對，請換一張');
 const res = locked_(() => {
 const s = sheet_(), old = b.id ? own_(s, b) : null;
-if (!old && rows_(s).filter(r => r[C.st] === WAIT).length >= 300) throw new Error('目前待審的人太多，請晚點再試');
-const bad = slugBad_(s, o.slug, old ? old.v[C.id] : '');
+if (s.getLastColumn() < HEAD.length) { s.getRange('A:Q').setNumberFormat('@'); s.getRange(1, 1, 1, HEAD.length).setValues([HEAD]); }
+// 沒有修改連結也能申請修改：另存一筆，通過後才蓋過原本的
+let to = !old && b.edit ? find_(s, String(b.edit)) : null;
+if (to && !isPublic_(to.v)) to = null;
+if (!old && !to && o.base) to = live_(s, o.base, '');
+// 不顯示的欄位在修改頁看不到，留空就沿用原本的內容
+if (to) {
+const was = JSON.parse(to.v[C.data]);
+(was.hide || []).forEach(k => { if (k === 'photo') photo = photo || to.v[C.photo]; else if (!String(o[k] || '') || o[k] === '（不變）') o[k] = was[k]; });
+}
+o.base = old ? old.v[C.base] : to ? to.v[C.base] : o.base;
+if (!old && rows_(s).filter(r => r[C.st] === WAIT || r[C.st] === EDIT).length >= 300) throw new Error('目前待審的人太多，請晚點再試');
+const bad = slugBad_(s, o.slug, [old ? old.v[C.id] : '', old ? old.v[C.to] : '', to ? to.v[C.id] : ''].filter(String), o.base);
 if (bad) throw new Error(bad);
 const v = old ? old.v : HEAD.map(() => '');
 if (!old) { v[C.id] = Utilities.getUuid().replace(/-/g, '').slice(0, 10); v[C.token] = Utilities.getUuid().replace(/-/g, ''); }
-v[C.st] = old && isPublic_(v) ? EDIT : WAIT;
+v[C.st] = (old && (isPublic_(v) || v[C.to])) || to || o.base ? EDIT : WAIT;
+if (!old) { v[C.to] = to ? to.v[C.id] : ''; v[C.base] = o.base; }
 v[C.slug] = o.slug; v[C.name] = o.name; v[C.city] = CITY_NAME[CITY.indexOf(o.city)]; v[C.job] = o.job;
-v[C.contact] = (o.ctype === 'line' ? 'LINE ' : 'Email ') + o.contact + (o.cpub ? '（公開）' : '（不公開）');
+v[C.contact] = o.email + (o.line ? '｜LINE ' + o.line : '');
 v[C.gift] = o.gift.on ? o.gift.what : ''; v[C.sent] = now_() + ' ' + Utilities.getUuid().slice(0, 4); v[C.data] = JSON.stringify(o); v[C.photo] = photo;
 if (old) put_(s, old.n, v); else s.appendRow(v.map(safe_));
 return { ok: 1, id: v[C.id], token: v[C.token], st: v[C.st] };
 });
-mail_('新夥伴待審核：' + o.name, o.name + '｜' + CITY_NAME[CITY.indexOf(o.city)] + '｜' + o.job + (o.gift.on ? '\n禮物：' + o.gift.what : '') + '\n\n打開審核頁：\n' + adminUrl_());
+mail_((res.st === EDIT ? '名片修改待審核：' : '新夥伴待審核：') + o.name, o.name + '｜' + CITY_NAME[CITY.indexOf(o.city)] + '｜' + o.job + (o.gift.on ? '\n禮物：' + o.gift.what : '') + '\n\n打開審核頁：\n' + adminUrl_());
 return res;
 }
 function auth_(key) { if (!key || key !== props_().getProperty('KEY')) throw new Error('沒有權限'); }
 function adminList_(key) {
 auth_(key);
-return rows_(sheet_()).map(r => ({ id: r[C.id], st: r[C.st], city: r[C.city], sent: r[C.sent], live: isPublic_(r) ? 1 : 0, d: JSON.parse(r[C.data] || '{}'), photo: [WAIT, EDIT].indexOf(r[C.st]) >= 0 ? r[C.photo] : '' })).reverse();
+const all = rows_(sheet_());
+const prev = r => { const t = r[C.to] && all.find(x => x[C.id] === r[C.to]); return t ? JSON.parse(t[C.data] || 'null') : r[C.st] === EDIT && r[C.pub] ? JSON.parse(r[C.pub]) : null; };
+return all.filter(r => r[C.st] !== DONE).map(r => ({ old: prev(r), open: r[C.st] === EDIT && !isPublic_(r) ? 1 : 0, was: (all.find(x => x[C.id] === r[C.to]) || [])[C.contact] || '', base: r[C.base], id: r[C.id], st: r[C.st], city: r[C.city], sent: r[C.sent], live: isPublic_(r) ? 1 : 0, d: JSON.parse(r[C.data] || '{}'), photo: [WAIT, EDIT].indexOf(r[C.st]) >= 0 ? r[C.photo] : '' })).reverse();
 }
 function adminSet_(key, id, act, sent) {
 auth_(key);
@@ -139,10 +163,20 @@ return locked_(() => {
 const s = sheet_(), r = find_(s, id);
 if (!r) throw new Error('找不到這筆資料');
 const v = r.v;
-if (act === 'ok') { const bad = slugBad_(s, v[C.slug], id); if (bad) throw new Error(bad + '，請退回並通知夥伴換一個'); }
+const to = act !== 'ok' || isPublic_(v) ? null : v[C.to] ? find_(s, v[C.to]) : v[C.base] ? live_(s, v[C.base], id) : null;
+if (act === 'ok') { const bad = slugBad_(s, v[C.slug], [id, to ? to.v[C.id] : ''].filter(String), v[C.base]); if (bad) throw new Error(bad + '，請退回並通知夥伴換一個'); }
 if (v[C.sent] !== sent) throw new Error('夥伴剛剛又改了內容，請重新整理再看一次');
 v[C.done] = now_();
-if (act === 'ok') { v[C.pub] = JSON.stringify(public_(id, JSON.parse(v[C.data]), v[C.done], !!v[C.photo])); v[C.pubPhoto] = v[C.photo]; v[C.st] = LIVE; }
+if (to) {
+const t = to.v;
+[C.name, C.city, C.job, C.contact, C.gift, C.sent, C.done, C.data, C.photo, C.slug].forEach(k => t[k] = v[k]);
+savePub_(t, v[C.data], v[C.photo], v[C.done]); t[C.st] = LIVE;
+put_(s, to.n, t);
+v[C.to] = t[C.id]; v[C.photo] = ''; v[C.st] = DONE;
+put_(s, r.n, v);
+return LIVE;
+}
+if (act === 'ok') { savePub_(v, v[C.data], v[C.photo], v[C.done]); v[C.st] = LIVE; }
 else if (act === 'back') v[C.st] = BACK;
 else if (act === 'off') { v[C.st] = OFF; v[C.pub] = ''; v[C.pubPhoto] = ''; }
 else throw new Error('不支援的動作');
