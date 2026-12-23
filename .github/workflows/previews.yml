@@ -1,0 +1,36 @@
+# 替後來加入的夥伴產生名片的分享預覽（標題、職業、照片）。不會寄信或通知任何人
+name: 名片分享預覽
+on:
+  schedule: [{cron: '11,41 * * * *'}]
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/build-previews.mjs', '.github/workflows/previews.yml']
+permissions: {contents: write, pages: write}
+concurrency: {group: previews}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: 取回現有圖片
+        run: |
+          mkdir -p /tmp/pv
+          if git fetch --depth 1 origin previews; then git --work-tree=/tmp/pv checkout FETCH_HEAD -- . ; git reset -q; fi
+      - name: 中文字型
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-cjk-extra >/dev/null
+      - run: node tools/build-previews.mjs /tmp/pv
+      - name: 存圖片，再存頁面
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          git config --global user.name 'Rich bot'; git config --global user.email 'bot@users.noreply.github.com'
+          auth="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}"
+          if [ -f /tmp/pv.changed ]; then
+            rm -rf /tmp/pv/.git; (cd /tmp/pv && git init -q -b previews && echo '名片分享預覽圖，自動產生' > README.md && git add -A && git commit -qm '更新預覽圖' && git push -qf "$auth" previews)
+            git add -A; git commit -qm '更新夥伴名片的分享預覽' || true
+            git pull -q --rebase origin main && git push -q origin HEAD:main
+            gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" >/dev/null || true
+          fi
