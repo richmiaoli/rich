@@ -172,7 +172,7 @@ async function mine(id,token){const S=$('#state');S.hidden=false;S.textContent='
   catch(e){S.textContent=e.message==='Failed to fetch'?'網路不穩，請重新整理。':e.message}}
 sync();
 if(!API){$('#off').hidden=false;$('#fm').hidden=true}
-else{let k=location.hash.slice(1);const m=k.match(/^(\w{10})\.(\w{32})$/);if(m)mine(m[1],m[2]);else if(new URLSearchParams(location.search).has('edit'))chooser();else{$('#have').hidden=false;let s='';try{s=localStorage.getItem('rich-join')||''}catch{}if(/^\w{10}\.\w{32}$/.test(s)){const S=$('#state');S.hidden=false;S.innerHTML='<p>這支手機填過一份名片。</p><button type="button" class="btn" style="background:#fff">打開修改</button>';S.querySelector('button').onclick=()=>mine(...s.split('.'))}}}
+else{let k=location.hash.slice(1);const m=k.match(/^(\w{10})\.(\w{32})$/);if(m)mine(m[1],m[2]);else if(new URLSearchParams(location.search).has('edit'))chooser();else{$('#have').hidden=false;const ct=new URLSearchParams(location.search).get('city');if(CITY.some(c=>c[0]===ct))F.city.value=ct;let s='';try{s=localStorage.getItem('rich-join')||''}catch{}if(/^\w{10}\.\w{32}$/.test(s)){const S=$('#state');S.hidden=false;S.innerHTML='<p>這支手機填過一份名片。</p><button type="button" class="btn" style="background:#fff">打開修改</button>';S.querySelector('button').onclick=()=>mine(...s.split('.'))}}}
 </script>
 </body>
 </html>

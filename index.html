@@ -135,8 +135,9 @@ km:()=>base()+R(72,204,96,30,'#c9bda6',4)+R(66,198,108,10,'#b2a58c',3)+P('M62 20
 mz:()=>P('M2 226C26 130 98 62 170 74C214 84 234 160 238 226Z','#5b9a74')+[[132,92,46,40],[70,122,48,42],[128,142,54,46],[184,132,42,44],[40,170,54,40],[104,184,48,32]].map(([x,y,w,h],i)=>R(x,y,w,h,['#cdbb95','#bfa97f','#d8c8a4'][i%3])+P(`M${x-4} ${y+2}L${x+w/2} ${y-14}L${x+w+4} ${y+2}Z`,'#c65a35')+R(x+8,y+10,9,11,'#4a6a70',1)+R(x+w-17,y+10,9,11,'#4a6a70',1)+R(x+w/2-5,y+h-19,10,19,'#7a3a28',1)+T(4,k=>R(x+5+k*11,y+h-7-(k%2)*18,6,3,'#a8946c',1))).join('')+sea(212,'#1f6f9c')+L('M16 220Q50 208 84 218T152 216T226 216','#59e0ff',5)+L('M40 230Q90 220 130 230T206 228','#9bf0ff',3)
 };
 const S=SPOTS.map(s=>[s.k,s.n,s.p,'玩樂區',0]).concat([['ml','苗栗','龍騰斷橋','中部',0],['tc','台中','高美濕地','中部',1],['ch','彰化','八卦山大佛','中部',0],['nn','南投','日月潭','中部',0],['yl','雲林','西螺大橋','中部',0],['cy','嘉義市','射日塔','南部',0],['al','嘉義縣','阿里山小火車','南部',0],['ph','澎湖','雙心石滬','離島',1],['tn','台南','赤崁樓','南部',0],['kh','高雄','龍虎塔','南部',0],['pt','屏東','鵝鑾鼻燈塔','南部',1],['tt','台東','鹿野熱氣球','東部',0],['hl','花蓮','清水斷崖','東部',1],['yi','宜蘭','龜山島','東部',1],['kl','基隆','正濱漁港','北部',1],['mz','馬祖','芹壁聚落','離島',1],['km','金門','風獅爺','離島',0],['tp','台北','台北 101','北部',0],['nt','新北','九份老街','北部',0],['ty','桃園','大溪老街','北部',0],['hh','新竹縣','內灣吊橋','北部',0],['hc','新竹市','東門城','北部',0]]).map(([k,n,p,g,s],i)=>({k,n,p,g,s,i,svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="720" height="720">${ART[k]?ART[k]():SPOTS[i].art}</svg>`}));
-/* 開村時在這裡加一行：代號:'資料夾/' */
-const OPEN={ml:'village/'};SPOTS.forEach(s=>OPEN[s.k]='play/#'+s.k);
+/* 開村時 */
+/* 各縣市村子的網址：village/<名稱>/，頁面由 tools/build-towns.mjs 產生 */
+const TOWN={ml:'',tc:'taichung',ch:'changhua',nn:'nantou',yl:'yunlin',cy:'chiayicity',al:'chiayi',ph:'penghu',tn:'tainan',kh:'kaohsiung',pt:'pingtung',tt:'taitung',hl:'hualien',yi:'yilan',kl:'keelung',mz:'matsu',km:'kinmen',tp:'taipei',nt:'newtaipei',ty:'taoyuan',hh:'hsinchu',hc:'hsinchucity'},OPEN={};for(const k in TOWN)OPEN[k]='village/'+(TOWN[k]&&TOWN[k]+'/');SPOTS.forEach(s=>OPEN[s.k]='play/#'+s.k);
 const cnt={};
 const N=S.length,G=3.1,NEAR=4.1,LEN=N*G,$=q=>document.querySelector(q),mod=(a,b)=>(a%b+b)%b;
 const cv=$('#road'),cx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -182,7 +183,7 @@ function draw(now){
   for(const [e,x,y,w,al] of signs){const fs=Math.max(15,Math.min(25,w*.115)),t=e.o.n;cx.font=`${fs}px Huninn,"Noto Sans TC","PingFang TC",sans-serif`;const bw=cx.measureText(t).width+fs*1.1,bh=fs*1.6,near=e.z<NEAR+1.2;
     let bx=(x>-w*.2&&x<W+w*.2)?Math.max(bw/2+8,Math.min(W-bw/2-8,x)):x,by=near?y+bh*.42:y-w*.98-bh*.55;if(z0(e)||bx<bw/2||bx>W-bw/2)continue;
     if(used.some(r=>Math.abs(r[0]-bx)<(r[2]+bw)/2+4&&Math.abs(r[1]-by)<(r[3]+bh)/2+4))continue;used.push([bx,by,bw,bh]);
-    cx.globalAlpha=Math.max(0,Math.min(1,al*1.3));const op=OPEN[e.o.k];
+    cx.globalAlpha=Math.max(0,Math.min(1,al*1.3));const op=e.o.g==='玩樂區';
     if(!near){cx.fillStyle=op?'#7f1427':'#553621';cx.beginPath();cx.moveTo(bx-5,by+bh/2-1);cx.lineTo(bx+5,by+bh/2-1);cx.lineTo(bx,by+bh/2+6);cx.fill()}
     cx.fillStyle=op?'#b3203a':'#7a5237';cx.beginPath();cx.roundRect(bx-bw/2,by-bh/2,bw,bh,fs*.36);cx.fill();cx.fillStyle='#fff';cx.fillText(t,bx,by+fs*.05)}
   cx.globalAlpha=1;
@@ -190,7 +191,7 @@ function draw(now){
   $('#bike').style.transform=`translateY(${still?0:(Math.sin(now/45)*1.3*Math.min(1,speed)).toFixed(2)}px) rotate(${lean.toFixed(2)}deg)`;
 }
 const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
-function panel(i,moving){const o=S[mod(i,N)],u=OPEN[o.k];$('#gps').innerHTML=`<span class="n">${o.n}</span><small>${o.p}</small>`+(u?`<button class="btn" type="button">${o.g==='玩樂區'?'進去玩':'進入'+o.n+'夥伴村'}</button>`:cnt[o.k]?`<button class="btn" type="button">看 ${cnt[o.k]} 位夥伴</button>`:`<p class="soon">夥伴村籌備中</p>`);const b=$('#gps .btn');if(b)b.onclick=()=>u?enter(mod(i,N)):openFind(o.n)}
+function panel(i,moving){const o=S[mod(i,N)],u=OPEN[o.k];$('#gps').innerHTML=`<span class="n">${o.n}</span><small>${o.p}${cnt[o.k]?`，${cnt[o.k]} 位夥伴`:''}</small>`+(u?`<button class="btn" type="button">${o.g==='玩樂區'?'進去玩':'進入'+o.n+'夥伴村'}</button>`:cnt[o.k]?`<button class="btn" type="button">看 ${cnt[o.k]} 位夥伴</button>`:`<p class="soon">夥伴村籌備中</p>`);const b=$('#gps .btn');if(b)b.onclick=()=>u?enter(mod(i,N)):openFind(o.n)}
 function ride(to,ms){if(leaving)return;const d=Math.abs(to-pos);if(d<.001)return;if(still){pos=to;dirty=1;return}tw={a:pos,b:to,s:performance.now(),d:ms||Math.min(4200,1100+d*330)}}
 function rideTo(i){const c=tw?tw.b:pos;let d=mod(i-Math.round(c),N);if(d>N/2)d-=N;ride(Math.round(c)+d)}
 const step=d=>ride(Math.round(tw?tw.b:pos)+d);
@@ -211,7 +212,7 @@ cv.addEventListener('pointerup',e=>{if(!dn)return;const x=e.clientX,y=e.clientY,
 let wl=0;addEventListener('wheel',e=>{if($('dialog[open]')||e.timeStamp-wl<650||Math.abs(e.deltaY)<8)return;wl=e.timeStamp;step(e.deltaY>0?1:-1)},{passive:true});
 $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
 addEventListener('keydown',e=>{if($('dialog[open]'))return;if(e.key==='ArrowRight'||e.key==='ArrowUp')step(1);if(e.key==='ArrowLeft'||e.key==='ArrowDown')step(-1)});
-$('#list').innerHTML=['玩樂區','中部','南部','北部','東部','離島'].map(g=>`<h3>${g}</h3><div class="grid">`+S.filter(o=>o.g===g).map(o=>`<button type="button" class="spot${OPEN[o.k]?' go':''}" data-i="${o.i}">${o.svg.replace('width="720" height="720"','aria-hidden="true"')}<span class="n">${o.n}</span><small>${o.p}</small>${OPEN[o.k]&&o.g!=='玩樂區'?'<em>已開村</em>':''}</button>`).join('')+'</div>').join('');
+$('#list').innerHTML=['玩樂區','中部','南部','北部','東部','離島'].map(g=>`<h3>${g}</h3><div class="grid">`+S.filter(o=>o.g===g).map(o=>`<button type="button" class="spot${o.g==='玩樂區'?' go':''}" data-i="${o.i}">${o.svg.replace('width="720" height="720"','aria-hidden="true"')}<span class="n">${o.n}</span><small>${o.p}</small></button>`).join('')+'</div>').join('');
 $('#open').onclick=()=>$('#pick').showModal();$('#shut').onclick=()=>$('#pick').close();
 $('#pick').onclick=e=>{if(e.target===$('#pick'))return $('#pick').close();const b=e.target.closest('[data-i]');if(b){$('#pick').close();rideTo(+b.dataset.i)}};
 /* 搜尋夥伴：打開時才下載名單（partners.json 由 tools/build-partners.py 產生） */
