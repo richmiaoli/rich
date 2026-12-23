@@ -57,7 +57,7 @@ nav a>svg{width:18px;color:var(--gold)}
 </div></div></article>
 <div class="side"><div class="tags" id="tags"></div><div class="gf" id="gift" hidden></div><nav aria-label="連結" id="nav"></nav><div id="sec" style="display:grid;gap:34px"></div><button id="share" type="button">分享這一頁</button></div>
 </main>
-<script src="../config.js"></script><script src="../figure.js"></script>
+<script src="/config.js"></script><script src="/figure.js"></script>
 <script>
 const $=q=>document.querySelector(q),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const CITY={ml:'苗栗',tc:'台中',ch:'彰化',nn:'南投',yl:'雲林',cy:'嘉義市',al:'嘉義縣',ph:'澎湖',tn:'台南',kh:'高雄',pt:'屏東',tt:'台東',hl:'花蓮',yi:'宜蘭',kl:'基隆',mz:'馬祖',km:'金門',tp:'台北',nt:'新北',ty:'桃園',hh:'新竹縣',hc:'新竹市'};
@@ -65,8 +65,8 @@ const IC={ig:'<rect x="4" y="4" width="24" height="24" rx="7"/><circle cx="16" c
 const link=(k,t,s,u)=>`<a href="${esc(u)}" target="_blank" rel="noopener"><i><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg></i><span><b>${t}</b><small>${esc(s)}</small></span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3L12 9L6 15"/></svg></a>`;
 const ok=u=>/^https:\/\//i.test(u||'');
 $('#ray').innerHTML=Array.from({length:36},(_,i)=>`<path transform="rotate(${i*10})" d="M-${i%2?3:9} -640L0 -150L${i%2?3:9} -640Z"/>`).join('');
-(async()=>{const id=location.hash.slice(1);try{
-  if(!window.RICH_API||!/^\w{10}$/.test(id))throw 0;
+(async()=>{const id=location.pathname.split('/')[1].toLowerCase();try{
+  if(!window.RICH_API||!/^[a-z][a-z0-9-]{2,19}$/.test(id))throw 0;
   const j=await(await fetch(RICH_API+'?a=one&id='+id)).json();if(!j.ok)throw 0;const p=j.p,c=CITY[p.city]||'';
   document.title=p.name;$('#name').textContent=p.name;$('#job').textContent=p.job;$('#pl').textContent=c+(p.area?'／'+p.area:'');
   $('#me').innerHTML=fig(p.look,!p.look.prop);if(/^data:image\/jpeg;base64,/.test(j.photo||'')){$('#photo').src=j.photo;$('#photo').alt=p.name+'的照片';$('#photo').hidden=false;$('.art').style.display='none'}
@@ -77,7 +77,7 @@ $('#ray').innerHTML=Array.from({length:36},(_,i)=>`<path transform="rotate(${i*1
   $('#sec').innerHTML=[['天賦',p.talent],['專長',p.skills],['興趣',p.likes],['想在這裡得到什麼',p.hopes],['想對夥伴說的話',p.words]].filter(x=>x[1]).map(([h,x])=>`<section><h2>${h}</h2><p class="txt">${esc(x)}</p></section>`).join('');
   $('#wait').hidden=true;$('#main').hidden=false;
   $('#share').onclick=async()=>{try{if(navigator.share)await navigator.share({title:p.name,url:location.href});else{await navigator.clipboard.writeText(location.href);$('#share').textContent='已複製連結'}}catch{}};
-}catch{$('#wait').textContent='找不到這張名片，可能已經下架，或網路不穩。'}})();
+}catch{$('#wait').innerHTML='找不到這張名片，可能已經下架、網址打錯，或網路不穩。<br><br><a href="/" style="color:inherit;font-weight:700">回首頁</a>'}})();
 </script>
 </body>
 </html>

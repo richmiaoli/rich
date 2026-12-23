@@ -21,6 +21,8 @@ fieldset{border:0;padding:0;margin:36px 0 0}fieldset:first-of-type{margin-top:24
 label.f,.f{display:block;margin-top:18px}.f>span{display:block;font-weight:700;margin-bottom:6px}.f>span i{font-style:normal;font-weight:400;font-size:14px;color:#4b635b;margin-left:6px}.f b{color:var(--red)}
 input:not([type=checkbox],[type=radio],[type=file]),select,textarea{width:100%;height:52px;padding:0 14px;border:2px solid #b9cbbd;border-radius:14px;background:#fff;font:inherit;color:inherit}textarea{height:92px;padding:11px 14px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:0;border-color:var(--deep)}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.url{display:flex;align-items:center;height:56px;border:2px solid #b9cbbd;border-radius:14px;background:#fff;padding-left:14px}.url:focus-within{border-color:var(--deep)}.url em{font-style:normal;color:#4b635b}.f .url input{border:0;height:50px;padding:0 10px 0 1px;background:none;font-weight:700}.url input:focus-visible{outline:0}
+#ss{margin:7px 0 0;font-weight:700;font-size:16px;color:var(--deep)}#ss.bad{color:var(--red)}#ss:empty{display:none}.tip{margin-top:10px;padding:13px 16px;border-radius:14px;background:#e6efdc;font-size:15px}.tip ul{margin:5px 0 0;padding-left:20px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.three{display:grid;gap:9px}
 .pick{display:flex;flex-wrap:wrap;gap:9px}.pick label{position:relative;display:grid;place-items:center;min-height:48px;padding:0 18px;border-radius:24px;background:#e6efdc;cursor:pointer}.pick input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
 .pick label:has(:checked){background:var(--deep);color:#fff;font-weight:700}.pick label:has(:focus-visible){outline:3px solid var(--red);outline-offset:2px}
@@ -42,6 +44,8 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--deep)}:focu
 <form id="fm" novalidate>
 <fieldset><legend>你是誰</legend>
 <label class="f"><span>名字 <b>*</b></span><input name="name" maxlength="20" autocomplete="name" placeholder="夥伴們怎麼叫你"></label>
+<div class="f"><span id="sl">你的專屬網址 <b>*</b></span><div class="url"><em>imrich.tw/</em><input name="slug" maxlength="20" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" aria-labelledby="sl" aria-describedby="sh" placeholder="anna"></div><p id="ss" role="status"></p>
+<div class="tip" id="sh"><strong>取一個短又好記的名稱</strong>，別人聽一次就記得，也方便印在名片上。<ul><li>可以用英文名字、暱稱或店名，例如 anna、amy-cake、leo88</li><li>3 到 20 個字，英文開頭，只能用英文、數字和 -</li><li>之後改名稱，舊網址就會失效，先想好再填</li></ul></div></div>
 <div class="two"><label class="f"><span>縣市 <b>*</b></span><select name="city"><option value="">請選擇</option></select></label><label class="f"><span>鄉鎮市區</span><input name="area" maxlength="12" placeholder="例如：頭份"></label></div>
 <label class="f"><span>職業 <b>*</b></span><input name="job" maxlength="30" placeholder="例如：補教行政"></label>
 <div class="f"><span>三個標籤<i>別人可以用這些字搜到你</i></span><div class="three"><input name="t0" maxlength="18" aria-label="標籤一" placeholder="例如：愛爬山"><input name="t1" maxlength="18" aria-label="標籤二" placeholder="例如：保險規劃"><input name="t2" maxlength="18" aria-label="標籤三" placeholder="例如：二寶媽"></div></div>
@@ -82,7 +86,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--deep)}:focu
 <p id="err" role="alert" hidden></p>
 <button id="send" type="submit">送出審核</button>
 </form>
-<section id="done" hidden><div class="box" style="margin-top:28px"><h2 style="font-size:27px;margin-bottom:8px">送出了，等候審核</h2><p>通過後，你的名片會出現在首頁搜尋和你的縣市裡。</p></div>
+<section id="done" hidden><div class="box" style="margin-top:28px"><h2 style="font-size:27px;margin-bottom:8px">送出了，等候審核</h2><p>通過後，你的名片會出現在首頁搜尋和你的縣市裡，網址是 <strong id="my"></strong>。</p></div>
 <div class="box" style="background:#ffefc4"><p><strong>請存好你的修改連結。</strong>之後要修改、查看進度或下架，都用這個連結，不要傳給別人。</p><input id="lk" readonly aria-label="你的修改連結"><button class="btn" id="cp" type="button" style="margin-top:12px;background:#fff">複製修改連結</button></div><a class="big" href="../">回地圖逛逛</a></section>
 </main>
 <script src="../config.js"></script><script src="../figure.js"></script>
@@ -103,21 +107,25 @@ $('#rm').onclick=()=>setP('');
 $('#ph').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const u=URL.createObjectURL(f),m=new Image;m.src=u;await m.decode();const c=document.createElement('canvas'),x=c.getContext('2d');let w=480,q=.8,d;for(;;){c.width=w;c.height=Math.round(w*4/3);const s=Math.max(c.width/m.naturalWidth,c.height/m.naturalHeight),W=m.naturalWidth*s,H=m.naturalHeight*s;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(m,(c.width-W)/2,(c.height-H)*.35,W,H);d=c.toDataURL('image/jpeg',q);if(d.length<=44000)break;if(q>.5)q-=.1;else{w=Math.round(w*.85);q=.7}}URL.revokeObjectURL(u);setP(d)}catch{fail('這張照片打不開，請換一張。')}};
 const fail=(m,f)=>{$('#err').textContent=m;$('#err').hidden=!m;if(f){f.focus();f.scrollIntoView({block:'center'})}return false};
 const call=async b=>{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)});const j=await r.json();if(!j.ok)throw new Error(j.msg||'送出失敗，請再試一次');return j};
-const collect=()=>({name:F.name.value,city:F.city.value,area:F.area.value,job:F.job.value,tags:[F.t0.value,F.t1.value,F.t2.value],talent:F.talent.value,skills:F.skills.value,likes:F.likes.value,hopes:F.hopes.value,words:F.words.value,ig:F.ig.value.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//,'').replace(/[/?].*$/,''),fb:F.fb.value,web:F.web.value,ctype:F.ctype.value,contact:F.contact.value.trim(),cpub:+F.cpub.value,gift:{on:+F.gon.value,what:F.gwhat.value,qty:F.gqty.value,until:F.guntil.value,how:F.ghow.value},by:F.by.value,agree:F.agree.checked?1:0,look:look()});
+const slugOf=()=>F.slug.value.trim().toLowerCase().replace(/^(https?:\/\/)?(www\.)?imrich\.tw\//,'');
+const slugMsg=v=>!v?'請填網址名稱。':/^[a-z][a-z0-9-]{2,19}$/.test(v)?'':/[^a-z0-9-]/.test(v)?'只能用英文、數字和 -，不能有中文、空格或其他符號。':!/^[a-z]/.test(v)?'第一個字要是英文。':'至少要 3 個字。';
+let sT,sBad='';const say=(m,bad)=>{$('#ss').textContent=m;$('#ss').className=bad?'bad':'';sBad=bad?m:''};
+F.slug.oninput=()=>{clearTimeout(sT);const v=slugOf(),m=v?slugMsg(v):'';if(m||!v)return say(m,!!m);say('檢查中',false);sT=setTimeout(async()=>{try{const j=await(await fetch(API+'?a=slug&s='+v+(edit?'&id='+edit.id:''))).json();if(slugOf()===v)j.bad?say(j.bad+'。',true):say('可以用，你的網址會是 imrich.tw/'+v,false)}catch{if(slugOf()===v)say('',false)}},500)};
+const collect=()=>({name:F.name.value,slug:slugOf(),city:F.city.value,area:F.area.value,job:F.job.value,tags:[F.t0.value,F.t1.value,F.t2.value],talent:F.talent.value,skills:F.skills.value,likes:F.likes.value,hopes:F.hopes.value,words:F.words.value,ig:F.ig.value.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//,'').replace(/[/?].*$/,''),fb:F.fb.value,web:F.web.value,ctype:F.ctype.value,contact:F.contact.value.trim(),cpub:+F.cpub.value,gift:{on:+F.gon.value,what:F.gwhat.value,qty:F.gqty.value,until:F.guntil.value,how:F.ghow.value},by:F.by.value,agree:F.agree.checked?1:0,look:look()});
 function check(d){const L=(u,f,n)=>u.trim()&&!/^https:\/\/\S+$/.test(u.trim())?fail(n+'連結要從 https:// 開始。',f):true;
-  if(!d.name.trim())return fail('請填名字。',F.name);if(!d.city)return fail('請選縣市。',F.city);if(!d.job.trim())return fail('請填職業。',F.job);
+  if(!d.name.trim())return fail('請填名字。',F.name);if(slugMsg(d.slug))return fail('專屬網址：'+slugMsg(d.slug),F.slug);if(sBad)return fail(sBad,F.slug);if(!d.city)return fail('請選縣市。',F.city);if(!d.job.trim())return fail('請填職業。',F.job);
   if(!d.contact)return fail('請填聯絡方式。',F.contact);if(d.ctype==='email'?!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.contact):!/^[a-z0-9._@-]{2,40}$/i.test(d.contact))return fail(d.ctype==='email'?'Email 格式不對。':'LINE ID 只會有英文、數字和 . _ -，不是中文顯示名稱。',F.contact);
   if(!L(d.fb,F.fb,'Facebook ')||!L(d.web,F.web,'網站'))return false;if(d.gift.on&&!d.gift.what.trim())return fail('請填要送什麼禮物。',F.gwhat);if(!d.agree)return fail('請先勾選同意公開。',F.agree);return fail('')||true}
 $('#fm').onsubmit=async e=>{e.preventDefault();const d=collect();if(!check(d))return;const b=$('#send');b.disabled=true;b.textContent='送出中，請稍等';
   try{const j=await call({a:'submit',d,photo,site:F.site.value,...(edit||{})});const u=location.origin+location.pathname+'#'+j.id+'.'+j.token;try{localStorage.setItem('rich-join',j.id+'.'+j.token)}catch{}
-    $('#fm').hidden=$('#state').hidden=true;$('#done').hidden=false;$('#lk').value=u;scrollTo(0,0)}
+    $('#fm').hidden=$('#state').hidden=true;$('#done').hidden=false;$('#lk').value=u;$('#my').textContent='imrich.tw/'+d.slug;scrollTo(0,0)}
   catch(x){fail(x.message==='Failed to fetch'?'網路不穩，請再按一次送出。':x.message)}b.disabled=false;b.textContent='送出審核'};
 $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText($('#lk').value);$('#cp').textContent='已複製，請貼到自己的記事本'}catch{$('#lk').select()}};
 const set=(k,v)=>{if(F[k])F[k].value=v??''};
 async function mine(id,token){const S=$('#state');S.hidden=false;S.textContent='讀取你的資料中';$('#fm').hidden=true;
-  try{const j=await call({a:'mine',id,token}),d=j.d,g=d.gift||{};edit={id,token};['name','city','area','job','talent','skills','likes','hopes','words','ig','fb','web','ctype','contact','by'].forEach(k=>set(k,d[k]));set('cpub',String(d.cpub));set('gon',String(g.on||0));set('gwhat',g.what);set('gqty',g.qty);set('guntil',g.until);set('ghow',g.how);[0,1,2].forEach(i=>set('t'+i,(d.tags||[])[i]));['hair','hc','skin','top','prop'].forEach(k=>set(k,d.look[k]));F.glasses.checked=!!d.look.glasses;F.beard.checked=!!d.look.beard;F.hat.checked=!!d.look.hat;setP(j.photo||'');
+  try{const j=await call({a:'mine',id,token}),d=j.d,g=d.gift||{};edit={id,token};['name','slug','city','area','job','talent','skills','likes','hopes','words','ig','fb','web','ctype','contact','by'].forEach(k=>set(k,d[k]));set('cpub',String(d.cpub));set('gon',String(g.on||0));set('gwhat',g.what);set('gqty',g.qty);set('guntil',g.until);set('ghow',g.how);[0,1,2].forEach(i=>set('t'+i,(d.tags||[])[i]));['hair','hc','skin','top','prop'].forEach(k=>set(k,d.look[k]));F.glasses.checked=!!d.look.glasses;F.beard.checked=!!d.look.beard;F.hat.checked=!!d.look.hat;setP(j.photo||'');
     $('#ttl').textContent='修改我的名片';$('#sub').textContent='改好後會再送審一次';S.innerHTML=`<p><strong>目前狀態：<span></span></strong></p>`;S.querySelector('span').textContent=j.st;
-    if(j.live){const a=document.createElement('a');a.className='btn';a.href='../p/#'+id;a.textContent='看我的名片';a.style.background='#fff';const x=document.createElement('button');x.type='button';x.className='btn';x.textContent='下架名片';x.style.cssText='margin-left:10px;background:#fff';x.onclick=async()=>{if(!confirm('下架後，別人就看不到你的名片了。確定要下架嗎？'))return;x.disabled=true;try{await call({a:'off',id,token});S.textContent='已下架。想重新上架，按下面的送出審核就可以。'}catch(e){alert(e.message);x.disabled=false}};S.append(a,x)}
+    if(j.live){const a=document.createElement('a');a.className='btn';a.href='../'+j.live;a.textContent='看我的名片';a.style.background='#fff';const x=document.createElement('button');x.type='button';x.className='btn';x.textContent='下架名片';x.style.cssText='margin-left:10px;background:#fff';x.onclick=async()=>{if(!confirm('下架後，別人就看不到你的名片了。確定要下架嗎？'))return;x.disabled=true;try{await call({a:'off',id,token});S.textContent='已下架。想重新上架，按下面的送出審核就可以。'}catch(e){alert(e.message);x.disabled=false}};S.append(a,x)}
     $('#fm').hidden=false;sync()}
   catch(e){S.textContent=e.message==='Failed to fetch'?'網路不穩，請重新整理。':e.message}}
 sync();
